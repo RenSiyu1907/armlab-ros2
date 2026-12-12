@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2165ee">
+  <title>ArmLab · ROS 2 机械臂集成</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjMjE2NWVlIi8+CjxwYXRoIGQ9Ik04IDMxaDE2bS0xMy0xIDEtNSA1LTIgNCAzIDEgNE0xMyAyM2wtMi0xMCA1LTIgMiAxMU0xNyAxMGwxMSA1LTIgNS0xMS01TTI5IDE4bDIgNC0yIDRtLTQtNy0zIDMgMSAzIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxnIGZpbGw9IiMyMTY1ZWUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi42Ij48Y2lyY2xlIGN4PSIxNCIgY3k9IjEyIiByPSI0LjQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjI0IiByPSIzIi8+PGNpcmNsZSBjeD0iMjciIGN5PSIxNyIgcj0iMi41Ii8+PC9nPjwvc3ZnPgo=">
+  <style>:root{--blue:#2162ea;--ink:#142139;--muted:#63718a;--line:#e1e7f0;--bg:#f5f7fb;--side:228px;--top:74px;--pad:clamp(24px,2.6vw,46px);font:16px/1.55 "Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,ul,ol{margin:0}
+button,select,input,textarea{color:inherit;font:inherit}
+button,select,input[type=checkbox]{cursor:pointer}
+button{padding:0;background:transparent;border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500;transition:background .15s,color .15s}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.badge:focus-within{outline:3px solid #83b3ff;outline-offset:2px}
+button:hover,a{color:var(--blue)}
+a{text-underline-offset:4px}
+.icon{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0;vertical-align:middle}
+.row,.legend span,.env span,.sync,.cardFoot,.cardFoot span,.suggest,.suggest strong,.sideLink,.select,.tabs,.recordMeta,.task,.check,.inputSearch,.hit{display:flex;align-items:center}
+.row{gap:12px}
+h1,h2,h3,.headName,.brand{font-weight:700;line-height:1.35}
+h1{font-size:1.8rem;letter-spacing:-.03em}
+h2{font-size:1.25rem}
+h3{font-size:1.125rem}
+small,.muted,.subtle,.hint{color:var(--muted)}
+small{font-size:.875rem;font-weight:400}
+.primary,.outline,.link,.select select,.searchBtn,.tool{border-radius:9px;white-space:nowrap;font-size:.9rem}
+.primary,.outline{min-height:40px;padding:0 16px;font-weight:550}
+.primary{background:var(--blue);color:white;box-shadow:0 2px 3px #0f47d21c}
+.primary:hover{color:white;background:#0e50d7}
+.outline,.select select{border:1px solid #dbe2ed;background:white}
+.outline:hover,.choices button:hover{background:#f1f6ff;border-color:#9fbffd}
+.link{color:var(--blue);font-weight:600}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.tool{color:var(--muted);width:32px;height:32px}
+.tool:hover{background:#f0f4fe}
+.tool:hover,.chosen{color:var(--blue)}
+#sidebar,#header{background:white;position:fixed;z-index:5;top:0}
+#sidebar{width:var(--side);height:100dvh;left:0;display:flex;flex-direction:column;border-right:1px solid var(--line);padding:0 16px;overflow-y:auto;scrollbar-width:thin;z-index:8}
+.brand{height:var(--top);flex-shrink:0;align-self:flex-start;margin-left:12px;gap:11px;letter-spacing:-.045em;font-size:1.55rem;font-family:"Segoe UI",Arial,sans-serif}
+.brand img{box-shadow:0 3px 9px #2165ef26;border-radius:10px}
+nav{padding:19px 0 25px}
+.sideLink{width:100%;gap:13px;border-radius:9px;color:#455570;padding:0 14px;justify-content:flex-start;min-height:44px;margin:3px 0;font-size:.95rem;white-space:nowrap}
+.sideLink:hover,.hit:hover{background:#f6f8fd}
+.sideLink.active{background:#eaf1ff;color:#165ceb;font-weight:650}
+.sideLink.active .icon{stroke-width:2.2}
+.sideTitle{font-size:.8125rem;color:#8491a6;margin:23px 6px 9px;padding:22px 8px 0;border-top:1px solid var(--line);font-weight:550}
+.sideTitle~.sideLink{font-size:.89rem;min-height:41px;gap:11px;padding-right:11px}
+.bubble,.sideState{margin-left:auto;display:inline-flex;align-items:center;justify-content:center}
+.bubble{height:21px;min-width:21px;border-radius:6px;background:#eef1f6;color:#51617b;font-size:.8rem;font-weight:600}
+.st0{--fg:#088758;--dot:#13b879;--tint:#e6f9ef}
+.st1{--fg:#a56104;--dot:#f6a518;--tint:#fff5de}
+.st2{--fg:#65748b;--dot:#a1afc1;--tint:#f1f4f8}
+.sideState{color:var(--dot)}
+.sideState.st0 svg{color:white;fill:#17b77d}
+.sideState.st2{opacity:.9}
+.sideEnd{margin:auto 6px 0;border-top:1px solid var(--line);padding:9px 0 21px}
+.sideEnd .sideLink{padding-left:9px}
+.sync{gap:8px;color:#758299;font-size:.8125rem;padding:3px 0 0 10px}
+.sync svg{color:#1ba977}
+#workspace{margin-left:var(--side);padding-top:var(--top)}
+#header{left:var(--side);right:0;height:var(--top);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 var(--pad);justify-content:space-between}
+.headName{font-size:1.14rem;gap:14px}
+.headName .tool{margin-left:-6px}
+.headName .tool svg{width:20px;height:20px}
+.headName>.icon,.searchBtn svg{color:#8a97ae}
+.tools{gap:18px}
+.searchBtn{border:1px solid #e0e6f0;background:#f8fafd;padding:0 11px;height:40px;gap:9px;color:#7a879c;font-weight:400;min-width:min(26vw,314px);justify-content:flex-start}
+kbd{font:500 .78rem/1.5 'Segoe UI',sans-serif;border:1px solid #dae1ec;padding:1px 6px;background:white;color:#64748c;border-radius:5px}
+.searchBtn kbd{margin-left:auto}
+#shade{display:none}
+main{max-width:1480px;margin:auto;padding:28px var(--pad) 44px}
+.hero,.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #1c396405}
+.hero{overflow:hidden;border-color:#d9e4f7}
+.banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(107deg,#f4f8ff 4%,#ebf3ff 58%,#deecff 100%)}
+.banner:before{content:"";inset:0;position:absolute;background-image:linear-gradient(#7daaf525 1px,transparent 1px),linear-gradient(90deg,#7daaf525 1px,transparent 1px);background-size:31px 31px;mask-image:linear-gradient(90deg,transparent 30%,black 86%);z-index:-2}
+.arm{position:absolute;top:0;height:100%;right:1.5%;object-fit:contain;width:50%;z-index:-1}
+.summary{padding:29px 0 27px clamp(24px,2.6vw,40px);width:49%;max-width:596px}
+.summary h1{font-size:clamp(1.85rem,2.4vw,2.3rem);letter-spacing:-.032em;color:#101f3c}
+.env{margin-top:10px;white-space:nowrap;gap:0;color:#53647d;font-size:.89rem}
+.env span{gap:7px;line-height:17px}
+.env span+span{border-left:1px solid #c9d6e9;padding-left:14px;margin-left:14px}
+i{display:inline-block;height:8px;width:8px;border-radius:50%;background:var(--dot,#98a6b8)}
+.live i{background:#12b77a;box-shadow:0 0 0 3px #13bb7c14}
+.progressTitle{margin:28px 0 10px;font-size:.93rem;font-weight:600;gap:10px;line-height:1.2}
+.progressTitle strong{font-size:1.25rem;font-weight:700;color:var(--blue)}
+.progressTitle span{font-size:.875rem;margin-left:auto;font-weight:500;color:#5c6e8a}
+.bar{height:9px;border-radius:9px;background:#dbe5f5;overflow:hidden}
+.bar div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#2464ef,#448cff)}
+.legend{gap:24px;margin-top:14px;font-size:.875rem;color:#556780}
+.legend span{gap:7px}
+.legend b{font-size:.94rem;color:#293c5b}
+.suggest{gap:17px;min-height:62px;border-top:1px solid #dce7f7;padding:13px clamp(24px,2.6vw,40px);font-size:.94rem;color:#42526c}
+.suggest strong{gap:9px;color:#1f60e8;white-space:nowrap;font-weight:600}
+.suggest p{border-left:1px solid #d9e0ed;padding-left:17px;line-height:1.5;overflow-wrap:anywhere}
+.suggest .link{margin-left:auto}
+.sectionTitle{justify-content:space-between}
+main>.sectionTitle{margin:26px 0 17px}
+.filters{gap:12px}
+.select{position:relative;justify-content:flex-start}
+.select select{height:37px;appearance:none;padding:0 35px 0 13px;font-size:.875rem;color:#344763;min-width:109px}
+.select svg{position:absolute;right:12px;pointer-events:none;color:#6a7a93}
+.toggle{display:flex;border:1px solid #dbe2ee;border-radius:9px;padding:3px;background:#fff;gap:3px}
+.toggle button{height:29px;width:33px;border-radius:6px}
+.chosen{background:#eaf2ff}
+.cards{display:grid;gap:18px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{position:relative;padding:21px 22px 13px;display:grid;grid-template-columns:1fr auto;align-items:center;border-radius:14px;transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:0 5px 18px #3059a410;border-color:#afc8f8}
+.tint0{--tile:#e2f8f1;--accent:#0aa477}
+.tint1{--tile:#e9f1ff;--accent:#2165f4}
+.tint2{--tile:#f0ebff;--accent:#784af0}
+.tint3{--tile:#fff1df;--accent:#e68016}
+.tint4{--tile:#e2f6fc;--accent:#0299be}
+.tint5{--tile:#e9edff;--accent:#4c60db}
+.tile{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--tile);color:var(--accent);flex-shrink:0}
+.tile .icon{stroke-width:1.9}
+.badge{position:relative;display:inline-flex;align-items:center;justify-self:end;gap:6px;color:var(--fg);background:var(--tint);font-weight:550;border-radius:99px;padding:5px 10px;font-size:.84rem;line-height:20px;white-space:nowrap;z-index:2}
+.badge i{height:7px;width:7px}
+.badge select{appearance:none;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.badge:hover{box-shadow:0 0 0 1px var(--dot)}
+.details{grid-column:1/-1;margin:16px 0 18px;align-self:start}
+.details h3{font-size:1.17rem}
+.stretched{font-weight:inherit;text-align:left}
+.stretched:after{content:"";position:absolute;inset:0;border-radius:14px}
+.stretched:focus-visible:after{outline:2px solid var(--blue)}
+.details p{margin-top:6px;color:var(--muted);font-size:.92rem}
+.cardFoot{grid-column:1/-1;align-self:end;border-top:1px solid #eaf0f6;gap:20px;color:#677792;padding-top:10px;font-size:.87rem}
+.cardFoot span{gap:7px}
+.cardFoot .tool{margin-left:auto;margin-right:-6px;position:relative;color:#8190a7}
+.cardFoot .tool:hover,.cardFoot .hasNote{color:var(--blue)}
+.list{gap:10px}
+.list .card{grid-template-columns:auto 1fr auto auto;padding:17px 22px;gap:20px}
+.list .details{grid-area:1/2;margin:0}
+.list .cardFoot{grid-area:1/4;align-self:center;border:0;padding:0}
+.list .badge{grid-area:1/3}
+.list .details p{margin-top:3px}
+.stageTitle,.guideTitle{margin:6px 0 24px}
+.stageTitle h1{font-size:1.65rem}
+.stageTitle .badge{margin-left:auto}
+.tabs{gap:28px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.tabs button{padding:5px 0 13px;color:#64728a;border-bottom:3px solid transparent}
+.tabs button:hover,.tabs .selected{color:var(--blue);border-color:var(--blue)}
+.split{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(310px,1fr);gap:21px}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.paper,.record,.empty{padding:22px 25px;overflow-wrap:anywhere;border-radius:13px}
+.paper .sectionTitle,.guideTitle h1{margin-bottom:13px}
+.paper h2,.stack h2{font-size:1.09rem}
+.paper p,.guideTitle p,li,.lineText,.modalBody p{color:#43536d;line-height:1.8}
+.lineText,.hint{white-space:pre-wrap}
+ol,ul{padding-left:22px}
+li+li{margin-top:10px}
+li::marker{color:var(--blue);font-weight:600}
+.task{gap:6px}
+.task+.task{border-top:1px solid #eef2f7}
+.task label,.check{display:flex;gap:10px;cursor:pointer;align-items:flex-start;padding:12px 0;font-size:.94rem;flex:1}
+input[type=checkbox]{width:17px;height:17px;margin:3px 0 0;accent-color:var(--blue);flex-shrink:0}
+input:checked+span{text-decoration:line-through;color:#748199}
+.add{margin-top:15px}
+.issueLink{white-space:normal;text-align:left}
+.refLinks{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:.93rem}
+.recordTop{justify-content:space-between}
+.recordTop .row{gap:4px}
+.recordMeta{margin:9px 0 15px;gap:10px;font-size:.875rem}
+.tag{background:#eef4fe;color:#3766bb;border-radius:5px;padding:3px 9px}
+.done{color:#048657}
+.pending{color:#b16610}
+pre{background:#16233b;color:#e7efff;padding:17px 18px;margin:12px 0;border-radius:9px;white-space:pre-wrap;word-break:break-word;font: .94rem/1.7 Consolas,monospace}
+.hint{font-size:.92rem}
+.inputSearch{background:white;border:1px solid #d4ddea;border-radius:9px;padding:0 13px;min-width:0;gap:11px;color:var(--muted);flex:1}
+.inputSearch input{border:0;outline:none;color:var(--ink);min-width:0;width:100%;height:42px;background:none}
+.inputSearch:focus-within{border-color:var(--blue)}
+.libTools{margin-bottom:20px}
+.libTools select,.libTools button{height:44px}
+.empty{display:grid;gap:13px;justify-items:center;color:var(--muted);padding:50px 20px}
+#toast{position:fixed;z-index:12;bottom:32px;left:50%;transform:translate(-50%,14px);color:white;background:#142139;border-radius:10px;padding:11px 22px;opacity:0;pointer-events:none;transition:.18s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#warning:not(:empty),.formError:not(:empty){color:#994005;padding:12px;background:#fff4e4}
+dialog{border:0;border-radius:17px;width:min(550px,94vw);max-height:90dvh;padding:0;color:var(--ink);box-shadow:0 28px 100px #0a1d4526}
+dialog::backdrop,#shade{background:#101e3b59;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.modalTop,footer{padding:17px 24px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.modalBody{display:grid;gap:16px;padding:20px 24px 24px}
+.modalBody :empty.formError{display:none}
+.choices{display:grid;gap:10px}
+.choices button,.hit{justify-content:flex-start;gap:14px;padding:14px;border:1px solid var(--line);border-radius:10px}
+.choices svg,.hit svg{color:var(--blue)}
+.field{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+.field input,.field textarea,.field select{border:1px solid #d4ddea;background:white;width:100%;border-radius:8px;line-height:1.55;font-family:inherit;font-size:1rem;font-weight:400}
+.field input,.field textarea{padding:9px 11px;resize:vertical}
+.field select{height:42px}
+footer{justify-content:flex-end;border-bottom:0;border-top:1px solid var(--line);position:sticky;bottom:0;background:white}
+.danger{color:#cf3f40;margin-right:auto}
+#hits{height:min(420px,50dvh);overflow-y:auto;min-width:0}
+.hit{width:100%;border:none;text-align:left}
+.hit div{min-width:0}
+.hit span,.hit b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.hit span{color:var(--muted);font-size:.85rem;margin-top:3px}
+@media(min-width:961px){
+ .collapsed #workspace{margin-left:0}.collapsed #header{left:0}.collapsed #sidebar{display:none}
+}
+@media(max-width:1250px){
+ :root{--side:208px;--pad:24px}
+ #sidebar{padding:0 11px}
+ .cards{gap:14px}.card{padding:18px 17px 11px}.cardFoot{gap:12px}
+ .summary{width:51%;padding-left:25px}
+ .arm{width:48%;right:0}
+ .details p{font-size:.875rem}
+ .suggest{padding-left:24px;padding-right:24px;gap:13px}
+ .env span+span{padding-left:10px;margin-left:10px}
+ .split{gap:16px}
+}
+@media(max-width:1100px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .list .card{gap:13px}
+ .list .cardFoot span:nth-child(2){display:none}
+ .env span+span{padding-left:7px;margin-left:7px}
+ .summary{padding:25px 0 23px 24px;width:53%}
+ .suggest{font-size:.89rem}
+ .paper,.record{padding:19px}
+ .libTools{flex-wrap:wrap}
+ .libTools .inputSearch{flex-basis:100%}
+}
+@media(max-width:960px){
+ :root{--side:0px;--top:65px}
+ #sidebar{display:none;width:230px}
+ .expanded #sidebar{display:flex}
+ .expanded #shade{display:block;position:fixed;inset:0;z-index:7}
+ .tools{gap:12px}.searchBtn{min-width:220px}
+ .searchBtn kbd{display:none}
+ .split{grid-template-columns:minmax(0,1fr)}
+ main{padding-top:22px}
+ .headName{gap:9px}
+ .suggest{flex-wrap:wrap;gap:7px 12px}
+ .suggest p{flex:1}
+}
+@media(max-width:740px){
+ :root{--pad:16px;--top:61px}
+ .tools{gap:8px}.searchBtn{background:none;border-color:transparent;min-width:auto;padding:5px 8px}
+ .searchBtn span,.headName .subtle,.headName>.icon{display:none}
+ .primary,.outline{min-height:36px;padding:0 12px}
+ .headName{font-size:1rem;gap:5px}
+ main{padding-top:16px}
+ .summary{width:59%;padding:20px 0 20px 18px}
+ .summary h1{font-size:1.56rem}
+ .env{flex-wrap:wrap;gap:8px 0;font-size:.82rem}
+ .progressTitle{margin-top:20px}
+ .legend{gap:15px;font-size:.82rem}
+ .arm{width:42%;right:0}
+ .suggest{display:grid;grid-template-columns:1fr auto;padding:15px 18px}
+ .suggest p{grid-area:2/1/3/-1;padding:0;border:0}
+ .grid{gap:12px}
+ .list .card{grid-template-columns:44px 1fr auto;padding:16px}
+ .list .cardFoot{display:none}
+ .cardFoot{gap:9px;font-size:.82rem}
+ .details h3{font-size:1.08rem}
+ .details p{min-height:43px}
+ .list .details p{min-height:auto}
+ .toggle{display:none}
+ .stageTitle h1{font-size:1.35rem}
+ .stageTitle{gap:9px}
+ .sectionTitle h2{font-size:1.14rem}
+ main>.sectionTitle{margin:21px 0 13px}
+ .tabs{gap:18px;font-size:.92rem}
+ .recordTop h3{font-size:1.04rem}
+ .libTools{gap:8px}
+ .libTools .select,.libTools .select select{flex:1;width:100%}
+ .inputSearch input{font-size:.94rem}
+}
+@media(max-width:585px){
+ .grid{grid-template-columns:1fr}
+ .card{grid-template-columns:46px 1fr auto;gap:0 12px;padding:17px 16px 10px}
+ .details{grid-area:1/2;align-self:center;margin:0}
+ .details p{display:none}
+ .cardFoot{margin-top:15px;gap:20px}
+ .badge{padding:4px 8px;gap:4px;font-size:.8rem}
+ .tile{width:42px;height:42px}
+ .summary{width:100%;padding:20px 17px 16px}
+ .arm{height:126px;right:-4%;width:52%;top:0}
+ .env{display:grid;gap:5px;margin-top:12px}
+ .env span+span{border:0;margin:0;padding:0}
+ .env span i{margin:0 4px}
+ .progressTitle{margin-top:19px}
+ .legend{justify-content:space-between;margin-top:11px}
+ .env,.legend{font-size:.82rem}
+ .headName{white-space:nowrap;min-width:0}
+ .tools{gap:2px}
+ .modalTop,.modalBody,footer{padding:16px}
+ .record,.paper{padding:17px}
+ .guideTitle h1{font-size:1.4rem}
+ .stageTitle .tile{display:none}
+ .list .card{padding:16px 12px}
+ .tabs{gap:14px}
+ .sideLink{min-height:40px}
+ .cardFoot .tool{margin-right:0}
+}
+@media(max-width:395px){
+ :root{--pad:12px}
+ .tile{width:35px;height:35px;border-radius:9px}
+ .tile svg{width:21px}
+ .card{grid-template-columns:35px 1fr auto;gap:0 8px;padding:14px 12px 9px}
+ .details h3{font-size:1rem}
+ .summary h1{font-size:1.34rem}
+ .badge i{display:none}
+ .tools .primary{font-size:.83rem;padding:0 8px}
+ .env{font-size:.8rem}
+ .legend{gap:7px}
+ .headName{font-size:.93rem}
+ .libTools button{flex:1}
+}
+@media(min-width:1101px) and (max-height:850px){
+ :root{--top:64px}
+ main{padding-top:20px}
+ nav{padding:10px 0 18px}
+ .sideLink,.sideTitle~.sideLink{min-height:37px}
+ .sideTitle{margin-top:15px;padding-top:15px}
+ .summary{padding-top:20px;padding-bottom:20px}
+ .progressTitle{margin-top:20px}
+ .suggest{min-height:52px}
+ main>.sectionTitle{margin:18px 0 13px}
+ .card{padding-top:16px;padding-bottom:9px}
+ .details{margin:12px 0}
+ .cardFoot{padding-top:6px}
+ .grid{row-gap:14px}
+}
+@media(max-width:585px){.headName{overflow:hidden;text-overflow:ellipsis}.tools{flex-shrink:0}.arm{right:-2%}}
+
+#sidebar:empty,#header:empty{display:none}
+#sidebar:empty~#workspace{margin:0;padding:0}
+#reading{max-width:840px;margin:auto;overflow-wrap:anywhere}
+#reading .identity{display:flex;align-items:center;gap:9px;font-size:1.17rem;font-weight:700}
+#reading .identity small{margin-left:auto;border:1px solid var(--line);background:white;border-radius:20px;padding:3px 12px}
+#reading h1{font-size:clamp(1.4rem,5vw,1.9rem);margin:22px 0 15px}
+#reading .notice{padding:15px 18px;background:#eaf2ff;border:1px solid #cbdfff;border-radius:12px;line-height:1.7;color:#214d94}
+#reading .notice strong{display:block;margin-bottom:4px}
+#reading h2{font-size:1.1rem;margin:24px 0 11px}
+#reading details{margin-bottom:10px;overflow:hidden;border-radius:12px}
+#reading summary{display:flex;align-items:center;gap:12px;padding:15px;cursor:pointer;font-weight:650}
+#reading summary::-webkit-details-marker{display:none}
+#reading summary:hover{background:#f8faff}
+#reading summary small{margin-left:auto;white-space:nowrap}
+#reading summary::after{content:"";width:7px;height:7px;border:solid #607694;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 2px}
+#reading details[open] summary::after{transform:rotate(225deg);margin-top:6px}
+#reading .tile{width:34px;height:34px;border-radius:9px}
+#reading h3{font-size:1.02rem;margin:20px 0 8px}
+#reading h4{font-size:.98rem;margin:15px 0 5px}
+#reading article{padding:0 18px 20px;border-top:1px solid var(--line)}
+#reading article p{line-height:1.75;color:#45546a;white-space:pre-wrap}
+#reading pre{padding:13px}
+@media(max-width:380px){#reading summary{gap:8px;padding:12px}#reading summary small{font-size:.8rem}}
+</style>
+</head>
+<body>
+  <aside id="sidebar"></aside>
+  <button id="shade" data-act="nav" aria-label="收起侧栏"></button>
+  <div id="workspace">
+    <header id="header"></header>
+    <div id="warning" role="alert"></div>
+    <main id="main"><section id="reading">
+    <div class="identity"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjMjE2NWVlIi8+CjxwYXRoIGQ9Ik04IDMxaDE2bS0xMy0xIDEtNSA1LTIgNCAzIDEgNE0xMyAyM2wtMi0xMCA1LTIgMiAxMU0xNyAxMGwxMSA1LTIgNS0xMS01TTI5IDE4bDIgNC0yIDRtLTQtNy0zIDMgMSAzIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxnIGZpbGw9IiMyMTY1ZWUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi42Ij48Y2lyY2xlIGN4PSIxNCIgY3k9IjEyIiByPSI0LjQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjI0IiByPSIzIi8+PGNpcmNsZSBjeD0iMjciIGN5PSIxNyIgcj0iMi41Ii8+PC9nPjwvc3ZnPgo=" alt="" width="32" height="32">ArmLab<small>只读预览</small></div>
+    <h1>ROS 2 机械臂集成</h1>
+    <div class="notice"><strong>需要更新进度或编辑笔记？</strong>
+    请点右上角的「使用 Microsoft Edge 打开」，或用 Chrome、Firefox 打开解压后的 ArmLab.html。</div>
+    <h2>阶段指南</h2>
+    <details class="panel">
+    <summary><span class="tile tint0"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#monitor-check"/></svg></span>
+      环境检查<small>3 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>Ubuntu 虚拟机、Bash
+ROS 2、ros2cli、ros2doctor</p>
+      <h3>操作方法</h3><ol><li>打开 Ubuntu 终端，检查系统版本、ROS_VERSION 和 ROS_DISTRO。</li><li>若变量为空，查看 /opt/ros 目录并加载实际安装版本的 setup.bash。源码安装请使用自己的安装路径。每个新终端都要加载相同环境。</li><li>运行诊断，在笔记中记录日期、Ubuntu 版本、ROS 2 发行版和需要处理的警告。</li></ol>
+      <h3>终端命令</h3>
+      <h4>查看系统与 ROS 2 版本</h4><p>在 Ubuntu 的 Bash 终端中执行。若变量为空，请加载环境后重试。</p><pre><code>cat /etc/os-release
+printenv ROS_VERSION ROS_DISTRO
+command -v ros2</code></pre><h4>加载 ROS 2 环境</h4><p>适用于安装在 /opt/ros 的版本。若已加载正确环境，可跳过。</p><pre><code>ls -1 /opt/ros
+read -r -p '输入已安装的发行版目录名：' distro &amp;&amp; source "/opt/ros/$distro/setup.bash"</code></pre><h4>运行环境诊断</h4><p>需要 ros2doctor。报告可能包含主机和网络信息，分享前请脱敏。</p><pre><code>ros2 doctor
+ros2 doctor --report</code></pre>
+      <h3>验收标准</h3><ul><li>Ubuntu 虚拟机可用，ROS_VERSION 为 2，ROS_DISTRO 与安装版本一致。</li><li>能找到 ros2 命令，影响后续操作的诊断错误已处理。</li></ul>
+      <h3>待办清单</h3><ul><li>准备 Ubuntu 虚拟机</li><li>在虚拟机中配置 ROS 2 环境</li><li>确认当前未连接实体机器人</li></ul>
+    </article></details>
+<details class="panel">
+    <summary><span class="tile tint1"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#box"/></svg></span>
+      URDF 模型转换<small>4 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>urdf_tutorial、liburdfdom-tools
+Xacro（使用宏文件时）
+SolidWorks URDF Exporter（在有装配体和软件授权的电脑上使用）</p>
+      <h3>操作方法</h3><ol><li>等待模型期间，先在 Ubuntu 虚拟机中安装免费工具，解析官方示例，熟悉连杆与关节树。</li><li>向模型提供方索取 URDF 和完整 meshes 目录。若自行导出，先在持有装配体的电脑上核实 SolidWorks 版本与导出插件是否兼容，再设置连杆、关节原点、轴向和限位。</li><li>将描述包复制到虚拟机，核对 package:// 路径及文件名大小写。采用右手系，机体通常为 X 向前、Y 向左、Z 向上，单位用 m、rad、kg。</li><li>若为 Xacro，先展开为 URDF。解析自有模型，对照设计核查质量、惯量和碰撞几何。</li></ol>
+      <h3>终端命令</h3>
+      <h4>安装 URDF 示例与检查工具</h4><p>需要对应发行版的 ROS 2 软件源。先检查 APT 列出的变更再确认。</p><pre><code>sudo apt update &amp;&amp; sudo apt install "ros-${ROS_DISTRO:?请先加载 ROS 2 环境}-urdf-tutorial" liburdfdom-tools</code></pre><h4>解析官方可动关节示例</h4><p>无需 SolidWorks。查看输出中根连杆与子连杆的层级。</p><pre><code>share_dir=$(ros2 pkg prefix --share urdf_tutorial) &amp;&amp; check_urdf "$share_dir/urdf/06-flexible.urdf"</code></pre><h4>展开自有 Xacro 文件</h4><p>仅使用可信文件并先加载依赖。若宏需要参数，按描述包说明补充。已有 URDF 可跳过。</p><pre><code>read -r -e -p '输入 Xacro 绝对路径：' file &amp;&amp; out=$(mktemp --suffix=.urdf) &amp;&amp; xacro "$file" -o "$out" &amp;&amp; echo "$out"</code></pre><h4>检查自有 URDF 文件</h4><p>可使用上一步的输出路径。解析通过后还需在 RViz 中核对网格与关节。</p><pre><code>read -r -e -p '输入 URDF 绝对路径：' file &amp;&amp; check_urdf "$file"</code></pre>
+      <h3>验收标准</h3><ul><li>自有机械臂通过 check_urdf 解析，只有一个根连杆，父子关系正确。</li><li>网格齐全，尺寸、关节原点、方向和限位与设计值一致，惯性和碰撞参数有依据。</li><li>仅通过官方示例时，保留自有模型的验收项。</li></ul>
+      <h3>待办清单</h3><ul><li>安装工具并解析官方 URDF 示例</li><li>取得机械臂 URDF 和完整网格文件</li><li>核对自有模型的关节树及物理参数</li></ul>
+    </article></details>
+<details class="panel">
+    <summary><span class="tile tint2"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#axis-3d"/></svg></span>
+      RViz 可视化<small>3 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>RViz 2、urdf_tutorial、urdf_launch
+robot_state_publisher、joint_state_publisher_gui</p>
+      <h3>操作方法</h3><ol><li>在 Ubuntu 图形桌面中启动官方示例，保持终端运行。若窗口异常，先检查虚拟机显示驱动和 OpenGL 支持。</li><li>拖动关节滑块，观察模型和 TF 坐标轴变化。在另一个已加载环境的终端查看 /joint_states。</li><li>按 Ctrl+C 停止示例。取得自有模型后，按描述包说明构建并加载工作区，输入实际包名和包内路径。</li><li>把 RViz 的 Fixed Frame 设为模型根坐标系。逐个核对关节方向、零位、限位和网格比例。</li></ol>
+      <h3>终端命令</h3>
+      <h4>启动 RViz 可动关节示例</h4><p>先安装 URDF 阶段的示例包。在图形桌面运行，按 Ctrl+C 退出。</p><pre><code>ros2 launch urdf_tutorial display.launch.py model:=urdf/06-flexible.urdf</code></pre><h4>读取一帧关节状态</h4><p>在第二个终端执行。若使用命名空间，请替换为实际话题名。</p><pre><code>ros2 topic echo /joint_states --once</code></pre><h4>显示自有机械臂模型</h4><p>先停止示例并加载描述包所在工作区的 install/setup.bash。相对路径从包的 share 目录算起。</p><pre><code>read -r -p '已安装的描述包名：' pkg &amp;&amp; read -r -p '包内相对路径，如 urdf/arm.urdf：' model &amp;&amp; ros2 launch urdf_launch display.launch.py urdf_package:="$pkg" urdf_package_path:="$model"</code></pre>
+      <h3>验收标准</h3><ul><li>自有机械臂完整显示，无缺失网格或持续的 TF 错误。</li><li>滑块变化与关节方向、限位一致，/joint_states 包含预期名称、位置和时间戳。</li></ul>
+      <h3>待办清单</h3><ul><li>启动官方示例并测试关节滑块</li><li>加载自有机械臂描述包</li><li>逐关节核对 TF、方向和限位</li></ul>
+    </article></details>
+<details class="panel">
+    <summary><span class="tile tint3"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#layers"/></svg></span>
+      Gazebo 仿真<small>4 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>Gazebo Sim、ros_gz_sim、ros_gz_bridge
+与发行版匹配的仿真控制插件（自有模型）</p>
+      <h3>操作方法</h3><ol><li>确认 ROS_DISTRO。默认组合包括 Humble 与 Fortress、Jazzy 与 Harmonic、Kilted 与 Ionic、Lyrical 与 Jetty。</li><li>安装 ros_gz，终端 A 启动几何体示例并点击播放，无需自有模型。</li><li>终端 B 建立单向时钟桥，终端 C 检查 /clock。使用仿真时间的 ROS 节点须设置 use_sim_time 为 true。</li><li>自有模型就绪后，核对网格、质量、惯量和碰撞体。将基座固定到仿真世界，按插件文档配置模拟控制器并核对关节反馈。</li></ol>
+      <h3>终端命令</h3>
+      <h4>安装匹配的 Gazebo 集成包</h4><p>需要已配置 ROS 官方软件源的 Ubuntu。安装前检查 APT 提示。</p><pre><code>test -n "$ROS_DISTRO" &amp;&amp; sudo apt update &amp;&amp; sudo apt install "ros-${ROS_DISTRO}-ros-gz"</code></pre><h4>启动几何体示例</h4><p>终端 A。进入仿真窗口后点播放。</p><pre><code>ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="shapes.sdf"</code></pre><h4>桥接 Gazebo 仿真时钟</h4><p>终端 B。适用于所列默认版本组合。先确认没有其他 ROS /clock 发布者。</p><pre><code>case "$ROS_DISTRO" in
+  humble) clock_type=ignition.msgs.Clock ;;
+  jazzy|kilted|lyrical) clock_type=gz.msgs.Clock ;;
+  *) clock_type='' ; echo '请先核对 Gazebo 消息类型' ;;
+esac
+if [ -n "$clock_type" ]; then
+  ros2 run ros_gz_bridge parameter_bridge "/clock@rosgraph_msgs/msg/Clock[$clock_type"
+fi</code></pre><h4>观察仿真时间</h4><p>终端 C。观察播放与暂停时的变化，按 Ctrl+C 退出。</p><pre><code>ros2 topic echo /clock</code></pre>
+      <h3>验收标准</h3><ul><li>示例播放时 /clock 递增，暂停时仿真时间停止推进。</li><li>自有机械臂能稳定加载，无资源缺失、穿模或异常关节漂移，反馈名称与方向符合设计。仅跑通示例不能代替此项。</li></ul>
+      <h3>待办清单</h3><ul><li>确认 ROS 2 与 Gazebo 版本配对</li><li>运行示例并验证仿真时钟</li><li>加载自有模型并核验关节反馈</li></ul>
+    </article></details>
+<details class="panel">
+    <summary><span class="tile tint4"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#route"/></svg></span>
+      MoveIt 运动规划<small>4 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>MoveIt 2、MoveIt Setup Assistant
+RViz 2、MotionPlanning 插件
+Panda 配置、ros2_control 模拟组件和控制器</p>
+      <h3>操作方法</h3><ol><li>核对软件包候选版本，在与实体设备隔离的虚拟机中安装 MoveIt 2 和 Panda 示例依赖。</li><li>启动模拟示例，在 RViz 的 MotionPlanning 面板选择 panda_arm，设置可达目标。仅点 Plan 预览轨迹。</li><li>取得自有 URDF 后，用 Setup Assistant 设置基座、末端、规划组、运动学求解器与限位。生成并复核自碰撞矩阵和 SRDF。</li><li>在模拟环境用自有配置重复规划。记录起点、目标、参考坐标系、规划器和结果，不向实体设备发送轨迹。</li></ol>
+      <h3>终端命令</h3>
+      <h4>查询 MoveIt 与示例软件包</h4><p>先更新 APT 索引。没有候选版本时，检查软件源和发行版支持。</p><pre><code>test -n "$ROS_DISTRO" &amp;&amp; apt-cache policy "ros-${ROS_DISTRO}-moveit" "ros-${ROS_DISTRO}-moveit-resources-panda-moveit-config" "ros-${ROS_DISTRO}-ros2-controllers"</code></pre><h4>安装 MoveIt 与 Panda 示例依赖</h4><p>仅当上述包都有候选版本时使用。</p><pre><code>test -n "$ROS_DISTRO" &amp;&amp; sudo apt install "ros-${ROS_DISTRO}-moveit" "ros-${ROS_DISTRO}-moveit-resources-panda-moveit-config" "ros-${ROS_DISTRO}-ros2-controllers"</code></pre><h4>启动 Panda 模拟规划示例</h4><p>仅在隔离的模拟环境中使用，确认没有同名控制器管理器且示例使用模拟硬件。</p><pre><code>ros2 launch moveit_resources_panda_moveit_config demo.launch.py ros2_control_hardware_type:=mock_components</code></pre><h4>打开 MoveIt 配置助手</h4><p>准备好自有 URDF 和网格后使用。新建配置包并加载模型。</p><pre><code>ros2 launch moveit_setup_assistant setup_assistant.launch.py</code></pre>
+      <h3>验收标准</h3><ul><li>Panda 示例生成并显示轨迹，结果单独标为示例。</li><li>自有模型的规划组、基座和末端正确，可达目标的轨迹满足限位及碰撞约束。</li><li>不可达目标或碰撞目标不会被当作有效轨迹，记录包含模型版本及规划参数。</li></ul>
+      <h3>待办清单</h3><ul><li>安装 MoveIt 2 并运行 Panda 示例</li><li>为自有 URDF 生成规划配置</li><li>验证可达目标及碰撞约束</li></ul>
+    </article></details>
+<details class="panel">
+    <summary><span class="tile tint5"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#cable"/></svg></span>
+      实体机器人接入<small>3 条命令</small></summary>
+    <article>
+      <h3>所需软件</h3><p>ROS 2 CLI、sensor_msgs
+与设备及固件匹配的厂商驱动和接口文档（待确认）</p>
+      <h3>操作方法</h3><ol><li>先离线记录设备型号、固件、通信接口、驱动支持的 ROS 2 发行版与接入条件。</li><li>对照 URDF 和厂商文档核对关节名称、顺序、正方向、零位、限位、基座和工具坐标系。转动位置用 rad，直线位置用 m。</li><li>获得现场授权并完成厂商规定的安全检查后，仅对已由授权人员建立的反馈连接做只读核验。检查话题、发布节点和时间源，排除仿真数据。</li><li>记录真实反馈的 header.stamp、关节值、驱动版本及核验时间。不启动驱动、不使能设备、不发送运动指令。</li></ol>
+      <h3>终端命令</h3>
+      <h4>离线查看关节消息定义</h4><p>无需实体设备，仅查看字段定义。</p><pre><code>ros2 interface show sensor_msgs/msg/JointState</code></pre><h4>查看关节反馈发布者</h4><p>仅在已获授权且真实反馈节点运行时使用。将话题名换成实际值，核对发布者。</p><pre><code>ros2 topic info /joint_states --verbose</code></pre><h4>只读采集一帧关节状态</h4><p>先确认真实反馈来源。重复采样比较时间戳，按名称映射关节。无消息时按 Ctrl+C 退出。</p><pre><code>ros2 topic echo /joint_states --once</code></pre>
+      <h3>验收标准</h3><ul><li>型号、固件、驱动版本、通信接口及现场授权已记录。</li><li>反馈来自指定实体设备，关节名称、单位、方向和坐标系与约定一致，时间戳持续更新。</li><li>只读接入与仿真结果分开记录。运动测试需要单独授权和验证。</li></ul>
+      <h3>待办清单</h3><ul><li>核实机器人型号、固件与驱动</li><li>对照 URDF 整理接口和坐标约定</li><li>经授权后核验真实关节反馈</li></ul>
+    </article></details>
+  </section></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><symbol id='monitor-check' viewBox='0 0 24 24'><path d="m9 10 2 2 4-4" />
+  <rect width="20" height="14" x="2" y="3" rx="2" />
+  <path d="M12 17v4" />
+  <path d="M8 21h8" /></symbol>
+<symbol id='box' viewBox='0 0 24 24'><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+  <path d="m3.3 7 8.7 5 8.7-5" />
+  <path d="M12 22V12" /></symbol>
+<symbol id='axis-3d' viewBox='0 0 24 24'><path d="M4 4v16h16" />
+  <path d="m4 20 7-7" /></symbol>
+<symbol id='layers' viewBox='0 0 24 24'><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+<symbol id='route' viewBox='0 0 24 24'><circle cx="6" cy="19" r="3" />
+  <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+  <circle cx="18" cy="5" r="3" /></symbol>
+<symbol id='cable' viewBox='0 0 24 24'><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" />
+  <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" />
+  <path d="M21 21v-2h-4" />
+  <path d="M3 5h4V3" />
+  <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /></symbol>
+<symbol id='layout-grid' viewBox='0 0 24 24'><rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+<symbol id='square-terminal' viewBox='0 0 24 24'><path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /></symbol>
+<symbol id='circle-alert' viewBox='0 0 24 24'><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+<symbol id='notebook-pen' viewBox='0 0 24 24'><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+<symbol id='book-open' viewBox='0 0 24 24'><path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+<symbol id='database-backup' viewBox='0 0 24 24'><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 12a9 3 0 0 0 5 2.69" />
+  <path d="M21 9.3V5" />
+  <path d="M3 5v14a9 3 0 0 0 6.47 2.88" />
+  <path d="M12 12v4h4" />
+  <path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></symbol>
+<symbol id='circle-check' viewBox='0 0 24 24'><circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id='circle-dashed' viewBox='0 0 24 24'><path d="M10.1 2.182a10 10 0 0 1 3.8 0" />
+  <path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
+  <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" />
+  <path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
+  <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" />
+  <path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
+  <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" />
+  <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></symbol>
+<symbol id='clock-3' viewBox='0 0 24 24'><circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16.5 12" /></symbol>
+<symbol id='search' viewBox='0 0 24 24'><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></symbol>
+<symbol id='plus' viewBox='0 0 24 24'><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol>
+<symbol id='x' viewBox='0 0 24 24'><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+<symbol id='chevron-down' viewBox='0 0 24 24'><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id='chevron-right' viewBox='0 0 24 24'><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id='list' viewBox='0 0 24 24'><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></symbol>
+<symbol id='list-checks' viewBox='0 0 24 24'><path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" />
+  <path d="M13 6h8" />
+  <path d="M13 12h8" />
+  <path d="M13 18h8" /></symbol>
+<symbol id='terminal' viewBox='0 0 24 24'><polyline points="4 17 10 11 4 5" />
+  <line x1="12" x2="20" y1="19" y2="19" /></symbol>
+<symbol id='monitor' viewBox='0 0 24 24'><rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id='unplug' viewBox='0 0 24 24'><path d="m19 5 3-3" />
+  <path d="m2 22 3-3" />
+  <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
+  <path d="M7.5 13.5 10 11" />
+  <path d="M10.5 16.5 13 14" />
+  <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" /></symbol>
+<symbol id='lightbulb' viewBox='0 0 24 24'><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" /></symbol>
+<symbol id='panel-left' viewBox='0 0 24 24'><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></symbol>
+<symbol id='copy' viewBox='0 0 24 24'><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id='pencil' viewBox='0 0 24 24'><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" /></symbol>
+<symbol id='trash-2' viewBox='0 0 24 24'><path d="M3 6h18" />
+  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+  <line x1="10" x2="10" y1="11" y2="17" />
+  <line x1="14" x2="14" y1="11" y2="17" /></symbol>
+<symbol id='check-check' viewBox='0 0 24 24'><path d="M18 6 7 17l-5-5" />
+  <path d="m22 10-7.5 7.5L13 16" /></symbol>
+<symbol id='download' viewBox='0 0 24 24'><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" /></symbol>
+<symbol id='upload' viewBox='0 0 24 24'><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="17 8 12 3 7 8" />
+  <line x1="12" x2="12" y1="3" y2="15" /></symbol>
+<symbol id='triangle-alert' viewBox='0 0 24 24'><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></symbol>
+<symbol id='folder-open' viewBox='0 0 24 24'><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id='database' viewBox='0 0 24 24'><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></symbol></svg>
+<!-- ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ -->
+<script>
+"use strict";
+// 只预置用户已知事实和可复核的操作指引，不预填测试结果。
+const stages = [
+  {
+    name:'环境检查', icon:'monitor-check', summary:'确认 Ubuntu 虚拟机和 ROS 2 环境',
+    software:'Ubuntu 虚拟机、Bash\nROS 2、ros2cli、ros2doctor',
+    method:'打开 Ubuntu 终端，检查系统版本、ROS_VERSION 和 ROS_DISTRO。\n若变量为空，查看 /opt/ros 目录并加载实际安装版本的 setup.bash。源码安装请使用自己的安装路径。每个新终端都要加载相同环境。\n运行诊断，在笔记中记录日期、Ubuntu 版本、ROS 2 发行版和需要处理的警告。',
+    accept:'Ubuntu 虚拟机可用，ROS_VERSION 为 2，ROS_DISTRO 与安装版本一致。\n能找到 ros2 命令，影响后续操作的诊断错误已处理。',
+    todos:['准备 Ubuntu 虚拟机','在虚拟机中配置 ROS 2 环境','确认当前未连接实体机器人'],
+    commands:[
+      ['查看系统与 ROS 2 版本','cat /etc/os-release\nprintenv ROS_VERSION ROS_DISTRO\ncommand -v ros2','在 Ubuntu 的 Bash 终端中执行。若变量为空，请加载环境后重试。'],
+      ['加载 ROS 2 环境',`ls -1 /opt/ros
+read -r -p '输入已安装的发行版目录名：' distro && source "/opt/ros/$distro/setup.bash"`,'适用于安装在 /opt/ros 的版本。若已加载正确环境，可跳过。'],
+      ['运行环境诊断','ros2 doctor\nros2 doctor --report','需要 ros2doctor。报告可能包含主机和网络信息，分享前请脱敏。']
+    ],
+    links:[['ROS 2 环境配置','https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html']]
+  },
+  {
+    name:'URDF 模型转换',icon:'box',summary:'导出机械臂模型，检查连杆与关节',
+    software:'urdf_tutorial、liburdfdom-tools\nXacro（使用宏文件时）\nSolidWorks URDF Exporter（在有装配体和软件授权的电脑上使用）',
+    method:'等待模型期间，先在 Ubuntu 虚拟机中安装免费工具，解析官方示例，熟悉连杆与关节树。\n向模型提供方索取 URDF 和完整 meshes 目录。若自行导出，先在持有装配体的电脑上核实 SolidWorks 版本与导出插件是否兼容，再设置连杆、关节原点、轴向和限位。\n将描述包复制到虚拟机，核对 package:// 路径及文件名大小写。采用右手系，机体通常为 X 向前、Y 向左、Z 向上，单位用 m、rad、kg。\n若为 Xacro，先展开为 URDF。解析自有模型，对照设计核查质量、惯量和碰撞几何。',
+    accept:'自有机械臂通过 check_urdf 解析，只有一个根连杆，父子关系正确。\n网格齐全，尺寸、关节原点、方向和限位与设计值一致，惯性和碰撞参数有依据。\n仅通过官方示例时，保留自有模型的验收项。',
+    todos:['安装工具并解析官方 URDF 示例','取得机械臂 URDF 和完整网格文件','核对自有模型的关节树及物理参数'],
+    commands:[
+      ['安装 URDF 示例与检查工具','sudo apt update && sudo apt install "ros-${ROS_DISTRO:?请先加载 ROS 2 环境}-urdf-tutorial" liburdfdom-tools','需要对应发行版的 ROS 2 软件源。先检查 APT 列出的变更再确认。'],
+      ['解析官方可动关节示例','share_dir=$(ros2 pkg prefix --share urdf_tutorial) && check_urdf "$share_dir/urdf/06-flexible.urdf"','无需 SolidWorks。查看输出中根连杆与子连杆的层级。'],
+      ['展开自有 Xacro 文件',`read -r -e -p '输入 Xacro 绝对路径：' file && out=$(mktemp --suffix=.urdf) && xacro "$file" -o "$out" && echo "$out"`,'仅使用可信文件并先加载依赖。若宏需要参数，按描述包说明补充。已有 URDF 可跳过。'],
+      ['检查自有 URDF 文件',`read -r -e -p '输入 URDF 绝对路径：' file && check_urdf "$file"`,'可使用上一步的输出路径。解析通过后还需在 RViz 中核对网格与关节。']
+    ],
+    links:[['URDF 官方示例包','https://index.ros.org/p/urdf_tutorial/'],['SolidWorks 导出器兼容性','https://github.com/ros/solidworks_urdf_exporter'],['ROS 坐标与单位约定','https://www.ros.org/reps/rep-0103.html']]
+  },
+  {
+    name:'RViz 可视化',icon:'axis-3d',summary:'检查模型显示、坐标系与关节运动',
+    software:'RViz 2、urdf_tutorial、urdf_launch\nrobot_state_publisher、joint_state_publisher_gui',
+    method:'在 Ubuntu 图形桌面中启动官方示例，保持终端运行。若窗口异常，先检查虚拟机显示驱动和 OpenGL 支持。\n拖动关节滑块，观察模型和 TF 坐标轴变化。在另一个已加载环境的终端查看 /joint_states。\n按 Ctrl+C 停止示例。取得自有模型后，按描述包说明构建并加载工作区，输入实际包名和包内路径。\n把 RViz 的 Fixed Frame 设为模型根坐标系。逐个核对关节方向、零位、限位和网格比例。',
+    accept:'自有机械臂完整显示，无缺失网格或持续的 TF 错误。\n滑块变化与关节方向、限位一致，/joint_states 包含预期名称、位置和时间戳。',
+    todos:['启动官方示例并测试关节滑块','加载自有机械臂描述包','逐关节核对 TF、方向和限位'],
+    commands:[
+      ['启动 RViz 可动关节示例','ros2 launch urdf_tutorial display.launch.py model:=urdf/06-flexible.urdf','先安装 URDF 阶段的示例包。在图形桌面运行，按 Ctrl+C 退出。'],
+      ['读取一帧关节状态','ros2 topic echo /joint_states --once','在第二个终端执行。若使用命名空间，请替换为实际话题名。'],
+      ['显示自有机械臂模型',`read -r -p '已安装的描述包名：' pkg && read -r -p '包内相对路径，如 urdf/arm.urdf：' model && ros2 launch urdf_launch display.launch.py urdf_package:="$pkg" urdf_package_path:="$model"`,'先停止示例并加载描述包所在工作区的 install/setup.bash。相对路径从包的 share 目录算起。']
+    ],
+    links:[['可动关节教程','https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/Building-a-Movable-Robot-Model-with-URDF.html'],['urdf_launch 参数','https://github.com/ros/urdf_launch']]
+  },
+  {
+    name:'Gazebo 仿真',icon:'layers',summary:'搭建仿真场景，验证物理与控制',
+    software:'Gazebo Sim、ros_gz_sim、ros_gz_bridge\n与发行版匹配的仿真控制插件（自有模型）',
+    method:'确认 ROS_DISTRO。默认组合包括 Humble 与 Fortress、Jazzy 与 Harmonic、Kilted 与 Ionic、Lyrical 与 Jetty。\n安装 ros_gz，终端 A 启动几何体示例并点击播放，无需自有模型。\n终端 B 建立单向时钟桥，终端 C 检查 /clock。使用仿真时间的 ROS 节点须设置 use_sim_time 为 true。\n自有模型就绪后，核对网格、质量、惯量和碰撞体。将基座固定到仿真世界，按插件文档配置模拟控制器并核对关节反馈。',
+    accept:'示例播放时 /clock 递增，暂停时仿真时间停止推进。\n自有机械臂能稳定加载，无资源缺失、穿模或异常关节漂移，反馈名称与方向符合设计。仅跑通示例不能代替此项。',
+    todos:['确认 ROS 2 与 Gazebo 版本配对','运行示例并验证仿真时钟','加载自有模型并核验关节反馈'],
+    commands:[
+      ['安装匹配的 Gazebo 集成包','test -n "$ROS_DISTRO" && sudo apt update && sudo apt install "ros-${ROS_DISTRO}-ros-gz"','需要已配置 ROS 官方软件源的 Ubuntu。安装前检查 APT 提示。'],
+      ['启动几何体示例','ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="shapes.sdf"','终端 A。进入仿真窗口后点播放。'],
+      ['桥接 Gazebo 仿真时钟',`case "$ROS_DISTRO" in
+  humble) clock_type=ignition.msgs.Clock ;;
+  jazzy|kilted|lyrical) clock_type=gz.msgs.Clock ;;
+  *) clock_type='' ; echo '请先核对 Gazebo 消息类型' ;;
+esac
+if [ -n "$clock_type" ]; then
+  ros2 run ros_gz_bridge parameter_bridge "/clock@rosgraph_msgs/msg/Clock[$clock_type"
+fi`,'终端 B。适用于所列默认版本组合。先确认没有其他 ROS /clock 发布者。'],
+      ['观察仿真时间','ros2 topic echo /clock','终端 C。观察播放与暂停时的变化，按 Ctrl+C 退出。']
+    ],
+    links:[['Gazebo 版本配对','https://gazebosim.org/docs/latest/ros_installation/'],['场景加载','https://github.com/gazebosim/ros_gz/blob/ros2/ros_gz_sim/README.md'],['消息桥','https://github.com/gazebosim/ros_gz/blob/ros2/ros_gz_bridge/README.md']]
+  },
+  {
+    name:'MoveIt 运动规划',icon:'route',summary:'配置规划组，验证轨迹和碰撞检测',
+    software:'MoveIt 2、MoveIt Setup Assistant\nRViz 2、MotionPlanning 插件\nPanda 配置、ros2_control 模拟组件和控制器',
+    method:'核对软件包候选版本，在与实体设备隔离的虚拟机中安装 MoveIt 2 和 Panda 示例依赖。\n启动模拟示例，在 RViz 的 MotionPlanning 面板选择 panda_arm，设置可达目标。仅点 Plan 预览轨迹。\n取得自有 URDF 后，用 Setup Assistant 设置基座、末端、规划组、运动学求解器与限位。生成并复核自碰撞矩阵和 SRDF。\n在模拟环境用自有配置重复规划。记录起点、目标、参考坐标系、规划器和结果，不向实体设备发送轨迹。',
+    accept:'Panda 示例生成并显示轨迹，结果单独标为示例。\n自有模型的规划组、基座和末端正确，可达目标的轨迹满足限位及碰撞约束。\n不可达目标或碰撞目标不会被当作有效轨迹，记录包含模型版本及规划参数。',
+    todos:['安装 MoveIt 2 并运行 Panda 示例','为自有 URDF 生成规划配置','验证可达目标及碰撞约束'],
+    commands:[
+      ['查询 MoveIt 与示例软件包','test -n "$ROS_DISTRO" && apt-cache policy "ros-${ROS_DISTRO}-moveit" "ros-${ROS_DISTRO}-moveit-resources-panda-moveit-config" "ros-${ROS_DISTRO}-ros2-controllers"','先更新 APT 索引。没有候选版本时，检查软件源和发行版支持。'],
+      ['安装 MoveIt 与 Panda 示例依赖','test -n "$ROS_DISTRO" && sudo apt install "ros-${ROS_DISTRO}-moveit" "ros-${ROS_DISTRO}-moveit-resources-panda-moveit-config" "ros-${ROS_DISTRO}-ros2-controllers"','仅当上述包都有候选版本时使用。'],
+      ['启动 Panda 模拟规划示例','ros2 launch moveit_resources_panda_moveit_config demo.launch.py ros2_control_hardware_type:=mock_components','仅在隔离的模拟环境中使用，确认没有同名控制器管理器且示例使用模拟硬件。'],
+      ['打开 MoveIt 配置助手','ros2 launch moveit_setup_assistant setup_assistant.launch.py','准备好自有 URDF 和网格后使用。新建配置包并加载模型。']
+    ],
+    links:[['MoveIt 2 安装','https://moveit.ai/install-moveit2/binary/'],['Panda 示例','https://github.com/moveit/moveit_resources/blob/ros2/panda_moveit_config/launch/demo.launch.py'],['配置助手','https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html']]
+  },
+  {
+    name:'实体机器人接入',icon:'cable',summary:'核对驱动接口与实体关节反馈',
+    software:'ROS 2 CLI、sensor_msgs\n与设备及固件匹配的厂商驱动和接口文档（待确认）',
+    method:'先离线记录设备型号、固件、通信接口、驱动支持的 ROS 2 发行版与接入条件。\n对照 URDF 和厂商文档核对关节名称、顺序、正方向、零位、限位、基座和工具坐标系。转动位置用 rad，直线位置用 m。\n获得现场授权并完成厂商规定的安全检查后，仅对已由授权人员建立的反馈连接做只读核验。检查话题、发布节点和时间源，排除仿真数据。\n记录真实反馈的 header.stamp、关节值、驱动版本及核验时间。不启动驱动、不使能设备、不发送运动指令。',
+    accept:'型号、固件、驱动版本、通信接口及现场授权已记录。\n反馈来自指定实体设备，关节名称、单位、方向和坐标系与约定一致，时间戳持续更新。\n只读接入与仿真结果分开记录。运动测试需要单独授权和验证。',
+    todos:['核实机器人型号、固件与驱动','对照 URDF 整理接口和坐标约定','经授权后核验真实关节反馈'],
+    commands:[
+      ['离线查看关节消息定义','ros2 interface show sensor_msgs/msg/JointState','无需实体设备，仅查看字段定义。'],
+      ['查看关节反馈发布者','ros2 topic info /joint_states --verbose','仅在已获授权且真实反馈节点运行时使用。将话题名换成实际值，核对发布者。'],
+      ['只读采集一帧关节状态','ros2 topic echo /joint_states --once','先确认真实反馈来源。重复采样比较时间戳，按名称映射关节。无消息时按 Ctrl+C 退出。']
+    ],
+    links:[['JointState 消息定义','https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/JointState.msg']]
+  }
+]
+
+
+
+const states=['已完成','待验证','未开始']
+const meta=stages.map(({name,icon,summary,links})=>({name,icon,summary,links}))
+
+function initial(){
+  return {
+    version:1,
+    stages:stages.map(({software,method,accept,todos,commands},i)=>({
+      software,method,accept,status:i===0?states[0]:states[2],
+      notes:i===0?'Ubuntu 虚拟机中的 ROS 2 环境已就绪。发行版和诊断结果待补充。':'',
+      todos:todos.map(text=>({text,done:i===0})),
+      commands:commands.map(([title,code,hint])=>({title,code,hint}))
+    })),
+    issues:[{index:1,title:'本机缺少 SolidWorks 机械臂模型',body:'暂时无法导出自有机械臂。可先用官方 URDF 示例验证工具链，再从模型所在电脑取得 URDF 和 meshes 目录。',resolved:false}]
+  }
+}
+
+function inspectData(data){
+  const ok = b=>{if(!b) throw new Error('备份格式或版本不兼容，原记录未变更。')}
+  const strings=(item,keys)=>ok(keys.every(k=>typeof item[k]==='string'))
+  ok(data?.version===1 && Array.isArray(data.stages) && data.stages.length===meta.length)
+  for(const s of data.stages){
+    ok(states.includes(s.status) && Array.isArray(s.todos) && Array.isArray(s.commands))
+    strings(s,['software','method','accept','notes'])
+    for(const t of s.todos) ok(typeof t.text==='string' && typeof t.done==='boolean')
+    for(const c of s.commands) strings(c,['title','code','hint'])
+  }
+  ok(Array.isArray(data.issues))
+  for(const i of data.issues){
+    strings(i,['title','body'])
+    ok(Number.isInteger(i.index) && i.index>=0 && i.index<meta.length && typeof i.resolved==='boolean')
+  }
+  return data
+}
+
+function overview(data){
+  const counts=states.map(state=>data.stages.filter(s=>s.status===state).length)
+  return {counts, percent:Math.round(counts[0]*100/meta.length)}
+}
+
+function recommendation(data){
+  const index=data.stages.findIndex(s=>s.status!==states[0])
+  if(index<0) return {index,text:'六个阶段均已完成。导出项目记录，保留验收结果和操作笔记。'}
+  const s=data.stages[index], task=s.todos.find(t=>!t.done)
+  let text
+  if(s.status===states[1] || !task) text='对照「'+meta[index].name+'」的验收标准逐项检查，补充验证结果。'
+  else if(index===1 && data.issues.some(i=>i.index===1 && !i.resolved && i.title.includes('SolidWorks')) && task.text===stages[1].todos[0])
+    text='本机暂无 SolidWorks 模型，可先用官方 URDF 示例验证工具链。'
+  else text=task.text
+  return {index,text}
+}
+
+function search(data,query=''){
+  const list=[]
+  data.stages.forEach((s,index)=>{
+    s.commands.forEach(({title,code,hint},id)=>list.push({type:'cmd',index,id,title,body:code,hint}))
+    if(s.notes) list.push({type:'note',index,title:meta[index].name,body:s.notes})
+  })
+  data.issues.forEach(({index,title,body,resolved},id)=>list.push({type:'issue',index,id,title,body,resolved}))
+  const tokens=query.toLowerCase().trim().split(/\s+/)
+  return list.filter(r=>tokens.every(t=>[r.title,r.body,r.hint,meta[r.index].name].join(' ').toLowerCase().includes(t)))
+}
+
+
+
+const $=s=>document.querySelector(s)
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const icon=(name,size=20)=>`<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="#${name}"/></svg>`
+const action=(act,label,cls='',args='')=>`<button type="button" data-act="${act}" class="${cls}" ${args}>${label}</button>`
+const tool=(act,symbol,label,cls='')=>action(act,icon(symbol,18),'tool '+cls,`title="${label}" aria-label="${label}"`)
+const option=(v,label,selected)=>`<option value="${v}" ${selected?'selected':''}>${label}</option>`
+const pages={home:['layout-grid','项目总览'],cmd:['square-terminal','命令库'],issue:['circle-alert','问题记录'],note:['notebook-pen','项目笔记'],guide:['book-open','Ubuntu 指南']}
+const dlg=$('#dialog'), key='armlab.project.v1'
+let data=initial(), snapshot=null, storageOk=true, broken=false
+try{
+  snapshot=localStorage.getItem(key)
+  if(snapshot!==null) data=inspectData(JSON.parse(snapshot))
+} catch {
+  storageOk=false
+  broken=snapshot!==null
+}
+let page='home', view='grid', statusFilter='', stageFilter='', query='', issueFilter='', tab='操作指南', timer, saveDialog
+const current=()=>Number(page.slice(1))
+const stats=()=>data.issues.filter(i=>!i.resolved).length
+
+function toast(message){
+  $('#toast').textContent=message
+  $('#toast').classList.add('on')
+  clearTimeout(timer)
+  timer=setTimeout(()=>$('#toast').classList.remove('on'),2300)
+}
+function update(fn,msg='已保存至本机',replace=false){
+  const next=structuredClone(data)
+  fn(next)
+  inspectData(next)
+  try {
+    if(broken && !replace) throw Error()
+    if(localStorage.getItem(key)!==snapshot){
+      $('#warning').textContent='另一标签页已更新记录。请先复制当前未保存的文字，再刷新页面。'
+      if(dlg.open) $('.formError').textContent='另一标签页已更新。请复制未保存内容，关闭对话框后刷新。'
+      render()
+      return false
+    }
+    const json=JSON.stringify(next)
+    localStorage.setItem(key,json)
+    snapshot=json
+    storageOk=true
+    broken=false
+  } catch {storageOk=false}
+  data=next
+  dlg.close()
+  render()
+  toast(storageOk?msg:'仅暂存于本页，请及时导出备份')
+  return true
+}
+function go(dest,section='操作指南'){
+  document.body.classList.remove('expanded')
+  dlg.close()
+  if(location.hash==='#'+dest || (!location.hash && dest==='home')) navigate(section)
+  else {tab=section; location.hash=dest}
+}
+function navigate(section){
+  dlg.close()
+  document.body.classList.remove('expanded')
+  const dest=location.hash.slice(1)
+  page=Object.hasOwn(pages,dest)||/^s[0-5]$/.test(dest)?dest:'home'
+  query=stageFilter=issueFilter=statusFilter=''
+  tab=section || '操作指南'
+  render()
+  window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',()=>navigate(tab))
+
+function side(){
+  const link=(dest,label)=>`<button data-act="go:${dest}" class="sideLink ${page===dest?'active':''}" ${page===dest?'aria-current="page"':''}>${label}</button>`
+  return `<button data-act="go:home" class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjMjE2NWVlIi8+CjxwYXRoIGQ9Ik04IDMxaDE2bS0xMy0xIDEtNSA1LTIgNCAzIDEgNE0xMyAyM2wtMi0xMCA1LTIgMiAxMU0xNyAxMGwxMSA1LTIgNS0xMS01TTI5IDE4bDIgNC0yIDRtLTQtNy0zIDMgMSAzIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxnIGZpbGw9IiMyMTY1ZWUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi42Ij48Y2lyY2xlIGN4PSIxNCIgY3k9IjEyIiByPSI0LjQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjI0IiByPSIzIi8+PGNpcmNsZSBjeD0iMjciIGN5PSIxNyIgcj0iMi41Ii8+PC9nPjwvc3ZnPgo=" width="36" height="36" alt="">ArmLab</button>
+  <nav>${Object.entries(pages).map(([id,[sym,label]])=>link(id,icon(sym)+label+(id==='issue'&&stats()?`<span class="bubble">${stats()}</span>`:''))).join('')}
+  <div class="sideTitle">集成阶段</div>
+  ${meta.map(({name,icon:sym},i)=>{
+    const state=states.indexOf(data.stages[i].status)
+    return link('s'+i,icon(sym,18)+name+`<span class="sideState st${state}" title="${states[state]}">${icon(['circle-check','clock-3','circle-dashed'][state],16)}</span>`)
+  }).join('')}</nav>
+  <div class="sideEnd">${action('backup',icon('database',19)+'数据管理','sideLink')}
+  <div class="sync">${icon(storageOk?'check-check':'triangle-alert',16)}${storageOk?'记录保存在本机':'本机保存不可用'}</div></div>`
+}
+function header(){
+  return `<div class="row headName">${tool('nav','panel-left','切换侧栏')}
+  ${pages[page]?pages[page][1]:action('go:home','项目总览','subtle')+icon('chevron-right',16)+meta[current()].name}</div>
+  <div class="row tools">${action('global',icon('search',18)+'<span>搜索命令、问题、笔记</span><kbd>Ctrl K</kbd>','searchBtn','aria-label="全局搜索"')}
+  ${action('new',icon('plus',19)+'新建记录','primary')}</div>`
+}
+function badge(i){
+  const state=states.indexOf(data.stages[i].status)
+  return `<label class="badge st${state}"><i></i>${states[state]}${icon('chevron-down',14)}
+  <select data-state="${i}" aria-label="${meta[i].name}状态">${states.map((s,j)=>option(j,s,j===state)).join('')}</select></label>`
+}
+const tile=i=>`<span class="tile tint${i}">${icon(meta[i].icon,25)}</span>`
+function card(i){
+  const s=data.stages[i], m=meta[i], count=s.todos.filter(t=>t.done).length
+  return `<article class="card">
+    ${tile(i)}${badge(i)}
+    <div class="details"><h3>${action('go:s'+i,m.name,'stretched')}</h3><p>${m.summary}</p></div>
+    <div class="cardFoot"><span>${icon('list-checks',17)}待办 ${count}/${s.todos.length}</span><span>${icon('terminal',17)}${s.commands.length} 条命令</span>
+    ${tool('editnote:'+i,'notebook-pen','编辑'+m.name+'笔记',s.notes?'hasNote':'')}</div>
+  </article>`
+}
+const select=(id,list,selected,placeholder)=>`<label class="select"><select id="${id}" aria-label="${placeholder}">${option('',placeholder,selected==='')}${list.map((s,i)=>option(i,s,String(i)===selected)).join('')}</select>${icon('chevron-down',16)}</label>`
+function home(){
+  const {counts,percent}=overview(data), next=recommendation(data)
+  const env=data.stages[0].status==='已完成'
+  const hardware=data.stages[5].status
+  const filtered=meta.map((_,i)=>i).filter(i=>statusFilter==='' || data.stages[i].status===states[+statusFilter])
+  return `<section class="hero">
+  <div class="banner"><img class="arm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NDAgMjgwIiBmaWxsPSJub25lIj4KIDxkZWZzPgogPGxpbmVhckdyYWRpZW50IGlkPSJhbCIgeDI9IjEwMCUiIHkyPSIwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOTJhN2M3Ii8+PHN0b3Agb2Zmc2V0PSIwLjEyNSIgc3RvcC1jb2xvcj0iI2UwZWJmYiIvPjxzdG9wIG9mZnNldD0iMC4yNSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC4zNzUiIHN0b3AtY29sb3I9IiNmOWZjZmYiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2UzZWFmNSIvPjxzdG9wIG9mZnNldD0iMC42MjUiIHN0b3AtY29sb3I9IiNjMWNmZTUiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0b3AtY29sb3I9IiNhNGI5ZGIiLz48c3RvcCBvZmZzZXQ9IjAuODc1IiBzdG9wLWNvbG9yPSIjN2M5NWJjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYmNkMWVmIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0ibWV0YWwiIHgyPSIxMDAlIiB5Mj0iMCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzI4NDU2NiIvPjxzdG9wIG9mZnNldD0iMC4xNDI4NTcxNDI4NTcxNDI4NSIgc3RvcC1jb2xvcj0iI2EzYmFkNiIvPjxzdG9wIG9mZnNldD0iMC4yODU3MTQyODU3MTQyODU3IiBzdG9wLWNvbG9yPSIjZjFmOWZmIi8+PHN0b3Agb2Zmc2V0PSIwLjQyODU3MTQyODU3MTQyODU1IiBzdG9wLWNvbG9yPSIjOTlhY2M3Ii8+PHN0b3Agb2Zmc2V0PSIwLjU3MTQyODU3MTQyODU3MTQiIHN0b3AtY29sb3I9IiM1ODZjOTAiLz48c3RvcCBvZmZzZXQ9IjAuNzE0Mjg1NzE0Mjg1NzE0MyIgc3RvcC1jb2xvcj0iIzI1M2M1ZCIvPjxzdG9wIG9mZnNldD0iMC44NTcxNDI4NTcxNDI4NTcxIiBzdG9wLWNvbG9yPSIjMTIyNjQ4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWM3ODliIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iYmx1ZSIgeDI9IjEwMCUiIHkyPSIwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGYzOTlmIi8+PHN0b3Agb2Zmc2V0PSIwLjE2NjY2NjY2NjY2NjY2NjY2IiBzdG9wLWNvbG9yPSIjMjc2YmVjIi8+PHN0b3Agb2Zmc2V0PSIwLjMzMzMzMzMzMzMzMzMzMzMiIHN0b3AtY29sb3I9IiM1MzlkZmYiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzJhNzhmZCIvPjxzdG9wIG9mZnNldD0iMC42NjY2NjY2NjY2NjY2NjY2IiBzdG9wLWNvbG9yPSIjMTU1YmU3Ii8+PHN0b3Agb2Zmc2V0PSIwLjgzMzMzMzMzMzMzMzMzMzQiIHN0b3AtY29sb3I9IiMwZDMyYWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTM5OGYiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJ3aGl0ZSIgeDI9IjU1JSIgeTI9Ijk1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PHN0b3Agb2Zmc2V0PSIwLjI1IiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiNmMmY3ZmYiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0b3AtY29sb3I9IiNlMmVjZmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiOGNjZTUiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJqb2ludCIgeDI9IjQyJSIgeTI9IjkzJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZTVlZGZmIi8+PHN0b3Agb2Zmc2V0PSIwLjIiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9IjAuNCIgc3RvcC1jb2xvcj0iI2QxZGRlZiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjOTlhZmQwIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiM4MTlhYmQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiYmQyZjMiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJidXR0b24iIHgyPSIzMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5ZmNhZmYiLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0b3AtY29sb3I9IiM0Njk1ZmYiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzE4NjVlZCIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3RvcC1jb2xvcj0iIzE2NTBkNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBjMjQ4NyIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgyPSI1JSIgeTI9Ijk4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTEyMTNjIi8+PHN0b3Agb2Zmc2V0PSIwLjIiIHN0b3AtY29sb3I9IiMzMDQ4NmEiLz48c3RvcCBvZmZzZXQ9IjAuNCIgc3RvcC1jb2xvcj0iIzFlMzQ1MyIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjMGMxNzMzIi8+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiMwODE1MjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzMDQ3NzUiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJhcm0iIHgyPSIwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzlhYjFkNiIvPjxzdG9wIG9mZnNldD0iMC4xNjY2NjY2NjY2NjY2NjY2NiIgc3RvcC1jb2xvcj0iI2Q5ZThmYyIvPjxzdG9wIG9mZnNldD0iMC4zMzMzMzMzMzMzMzMzMzMzIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9IjAuNjY2NjY2NjY2NjY2NjY2NiIgc3RvcC1jb2xvcj0iI2U4ZWZmOSIvPjxzdG9wIG9mZnNldD0iMC44MzMzMzMzMzMzMzMzMzM0IiBzdG9wLWNvbG9yPSIjYzBjZWU2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2M5OGJiIi8+PC9saW5lYXJHcmFkaWVudD4KIDxyYWRpYWxHcmFkaWVudCBpZD0iYmx1ciI+PHN0b3Agc3RvcC1jb2xvcj0iIzIwNGE5YSIgc3RvcC1vcGFjaXR5PSIuMzYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1Njg0ZDkiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiA8cGF0dGVybiBpZD0iZmxvb3IiIHdpZHRoPSI2NiIgaGVpZ2h0PSIyNCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMTIgMzMgMCA2NiAxMiAzMyAyNFoiIHN0cm9rZT0iIzg5YjRmYyIgc3Ryb2tlLXdpZHRoPSIuNzUiIG9wYWNpdHk9Ii41NSIvPjwvcGF0dGVybj4KIDxsaW5lYXJHcmFkaWVudCBpZD0ib3BhY2l0eSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bWFzayBpZD0iZmFkZSI+PHBhdGggZD0iTTAgMTIwaDU0MHYxODBIMHoiIGZpbGw9InVybCgjb3BhY2l0eSkiLz48L21hc2s+CiA8L2RlZnM+CiA8cGF0aCBkPSJNMCAxMjBoNTQwdjE4MEgweiIgZmlsbD0idXJsKCNmbG9vcikiIG1hc2s9InVybCgjZmFkZSkiLz4KIDxnIHN0cm9rZT0iIzc3YThmNyIgc3Ryb2tlLXdpZHRoPSIxIj4KIDxlbGxpcHNlIGN4PSIzNDQiIGN5PSIyNDAiIHJ4PSIxMzYiIHJ5PSIzMyIgb3BhY2l0eT0iLjciLz4KIDxlbGxpcHNlIGN4PSIzNDQiIGN5PSIyNDAiIHJ4PSIxMTMiIHJ5PSIyNyIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+CiA8ZWxsaXBzZSBjeD0iMzQ0IiBjeT0iMjQwIiByeD0iODUiIHJ5PSIyMCIvPgogPHBhdGggZD0iTTY2IDIwMkMzOCA0OCAyMTMtMjMgMzU2IDUxQzQ0NSA5NyA0NTIgMTkwIDQyNiAyNTEiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPgogPHBhdGggZD0iTTU2IDE0OUM5NCAwIDM1Ny0yMCA0NTIgMTUwIiBvcGFjaXR5PSIuNDYiLz4KIDxwYXRoIGQ9Ik0xMDEgMjIxIDE3NSAyMjEgMjAwIDE5OEgyNzFNMzM1IDgxIDQwMiA4MSA0MzEgNTJINDgzTTM4IDY3SDEwM0wxMjcgOTFNNDM0IDE2NVY4M00yMTIgNDVWMTMiIG9wYWNpdHk9Ii41NiIvPgogPHBhdGggZD0iTTE0MyAyMTd2OG0tNC00aDhNOTggNDVoMTBtLTUtNXYxME00NTYgMTI0aDEwbS01LTV2MTBNMzc2IDIzaDEwbS01LTV2MTBNMTgyIDE2MGgxMG0tNS01djEwIi8+CiA8Y2lyY2xlIGN4PSI2NiIgY3k9IjIwMiIgcj0iMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9IiNmMWY4ZmYiLz48Y2lyY2xlIGN4PSIxMDkiIGN5PSI2OCIgcj0iMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9IiNmMWY4ZmYiLz48Y2lyY2xlIGN4PSI0MTUiIGN5PSIxMDQiIHI9IjMiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSIjZjFmOGZmIi8+PGNpcmNsZSBjeD0iNDgzIiBjeT0iNTIiIHI9IjMiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSIjZjFmOGZmIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSI2NyIgcj0iMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9IiNmMWY4ZmYiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxOTgiIHI9IjMiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSIjZjFmOGZmIi8+PGNpcmNsZSBjeD0iNDI2IiBjeT0iMjUxIiByPSIzIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0iI2YxZjhmZiIvPgogPC9nPgogPGVsbGlwc2UgY3g9IjMzMiIgY3k9IjI0NiIgcng9IjEwNSIgcnk9IjIzIiBmaWxsPSJ1cmwoI2JsdXIpIi8+CiA8ZWxsaXBzZSBjeD0iMzQ0IiBjeT0iMjQ0IiByeD0iNzYiIHJ5PSIxNyIgZmlsbD0idXJsKCNibHVyKSIvPgogPGcgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KIDxwYXRoIGQ9Ik0yODYgMjM3YTU4IDEzLjkyIDAgMCAxIDExNiAwdjZhNTggMTMuOTIgMCAwIDEgLTExNiAwWiIgZmlsbD0idXJsKCNkYXJrKSIgc3Ryb2tlPSIjNjA3ZGE3IiBzdHJva2Utd2lkdGg9Ii40Ii8+PHBhdGggZD0iTTI4NiAyMzRhNTggMTMuOTIgMCAwIDEgMTE2IDB2NmE1OCAxMy45MiAwIDAgMSAtMTE2IDBaIiBmaWxsPSJ1cmwoI21ldGFsKSIgc3Ryb2tlPSIjNjA3ZGE3IiBzdHJva2Utd2lkdGg9Ii40Ii8+CiA8ZWxsaXBzZSBjeD0iMzQ0IiBjeT0iMjMzIiByeD0iNTgiIHJ5PSIxNCIgZmlsbD0idXJsKCN3aGl0ZSkiIHN0cm9rZT0iIzkxYThjYyIvPgogPGVsbGlwc2UgY3g9IjM5Ny4wMCIgY3k9IjIzNC4wMCIgcng9IjIuMiIgcnk9IjEuMSIgZmlsbD0iIzUyNjc4MyIvPjxlbGxpcHNlIGN4PSIzODYuODkiIGN5PSIyNDAuNzAiIHJ4PSIyLjIiIHJ5PSIxLjEiIGZpbGw9IiM1MjY3ODMiLz48ZWxsaXBzZSBjeD0iMzYwLjQxIiBjeT0iMjQ0Ljg0IiByeD0iMi4yIiByeT0iMS4xIiBmaWxsPSIjNTI2NzgzIi8+PGVsbGlwc2UgY3g9IjMyNy42NyIgY3k9IjI0NC44NSIgcng9IjIuMiIgcnk9IjEuMSIgZmlsbD0iIzUyNjc4MyIvPjxlbGxpcHNlIGN4PSIzMDEuMTYiIGN5PSIyNDAuNzEiIHJ4PSIyLjIiIHJ5PSIxLjEiIGZpbGw9IiM1MjY3ODMiLz48ZWxsaXBzZSBjeD0iMjkxLjAwIiBjeT0iMjM0LjAyIiByeD0iMi4yIiByeT0iMS4xIiBmaWxsPSIjNTI2NzgzIi8+PGVsbGlwc2UgY3g9IjMwMS4wNiIgY3k9IjIyNy4zMiIgcng9IjIuMiIgcnk9IjEuMSIgZmlsbD0iIzUyNjc4MyIvPjxlbGxpcHNlIGN4PSIzMjcuNTEiIGN5PSIyMjMuMTciIHJ4PSIyLjIiIHJ5PSIxLjEiIGZpbGw9IiM1MjY3ODMiLz48ZWxsaXBzZSBjeD0iMzYwLjI1IiBjeT0iMjIzLjE1IiByeD0iMi4yIiByeT0iMS4xIiBmaWxsPSIjNTI2NzgzIi8+PGVsbGlwc2UgY3g9IjM4Ni43OSIgY3k9IjIyNy4yNyIgcng9IjIuMiIgcnk9IjEuMSIgZmlsbD0iIzUyNjc4MyIvPgogPHBhdGggZD0iTTI5NiAyMzMgMzAyIDIwOVEzMDcgMTk4IDM0NSAxOThRMzgzIDE5OCAzODcgMjA3TDM5MiAyMzNBNDggMTEgMCAwIDEgMjk2IDIzMyIgZmlsbD0idXJsKCNhbCkiIHN0cm9rZT0iIzhiYTFjMSIgc3Ryb2tlLXdpZHRoPSIuNyIvPgogPHBhdGggZD0iTTMwMCAyMTNhNDQgMTAuNTU5OTk5OTk5OTk5OTk5IDAgMCAxIDg4IDB2NmE0NCAxMC41NTk5OTk5OTk5OTk5OTkgMCAwIDEgLTg4IDBaIiBmaWxsPSJ1cmwoI2RhcmspIiBzdHJva2U9IiM2MDdkYTciIHN0cm9rZS13aWR0aD0iLjQiLz48cGF0aCBkPSJNMzAwIDIwM2E0NCAxMC41NTk5OTk5OTk5OTk5OTkgMCAwIDEgODggMHYxMWE0NCAxMC41NTk5OTk5OTk5OTk5OTkgMCAwIDEgLTg4IDBaIiBmaWxsPSJ1cmwoI2JsdWUpIiBzdHJva2U9IiM2MDdkYTciIHN0cm9rZS13aWR0aD0iLjQiLz48cGF0aCBkPSJNMzAxIDE5OWE0MyAxMC4zMiAwIDAgMSA4NiAwdjVhNDMgMTAuMzIgMCAwIDEgLTg2IDBaIiBmaWxsPSJ1cmwoI21ldGFsKSIgc3Ryb2tlPSIjNjA3ZGE3IiBzdHJva2Utd2lkdGg9Ii40Ii8+CiA8cGF0aCBkPSJNMzAxIDE5OCAzMDUgMTcwUTMxMiAxNDYgMzM5IDE0NkwzNzEgMTU4UTM4NiAxNzUgMzg3IDE5OEE0MyAxMSAwIDAgMSAzMDEgMTk4IiBmaWxsPSJ1cmwoI2FsKSIgc3Ryb2tlPSIjYTNiN2Q0Ii8+CiA8cGF0aCBkPSJNMzc2IDE4MEM0MDYgMTc1IDM5NiAxMzggMzczIDExNUwyOTkgNDNRMjczIDE2IDI0MCA0MSIgc3Ryb2tlPSIjMTExZjM5IiBzdHJva2Utd2lkdGg9IjkiLz4KIDxwYXRoIGQ9Ik0zNzYgMTc4QzQwNCAxNzIgMzk0IDEzNiAzNzQgMTE0TDI5OSA0MlEyNzMgMTYgMjQwIDQxIiBzdHJva2U9IiM1MzY5ODYiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDcgNTQpIHJvdGF0ZSg1MCkiPgogPHBhdGggZD0iTS05IC0yNSBRLTM0IDIgLTExIDI3TDEwMyAyNkwxNDEgMzZMMTYwIC0yNloiIGZpbGw9InVybCgjbWV0YWwpIi8+CiA8cGF0aCBkPSJNMCAtMjUgNDIgLTIzIDExNCAtMjcgMTQyIC0zM1ExNjEgLTMzIDE2OCAtMjJMMTY4IDIzUTE1MSAzNCAxMjQgMjhMOTggMjMgNDEgMTkgMyAyNVoiIGZpbGw9InVybCgjYXJtKSIgc3Ryb2tlPSIjN2I5OGMxIiBzdHJva2Utd2lkdGg9Ii42Ii8+CiA8cGF0aCBmaWxsPSJ1cmwoI3doaXRlKSIgZD0iTTIyIC02IDMzIC0xNCAxMTIgLTE3UTEyMyAtMTUgMTI2IC0xMEwxMjEgMTQgMTA5IDE5IDQyIDE1IDMyIDlaIiBzdHJva2U9IiNhMWI3ZDciIHN0cm9rZS13aWR0aD0iLjgiLz4KIDxwYXRoIGQ9Ik0zOCAtOCAxMTAgLTEyIDEwMiAtNSA1MiAtMloiIGZpbGw9IndoaXRlIi8+CiA8cGF0aCBkPSJNNDAgMTcgMTEwIDIxIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogPHBhdGggZD0iTTM1IC0yMCA0MSAtMTIgNDEgMTIgMzYgMTdNMTE0IC0yNSAxMTggLTE3IiBzdHJva2U9IiM2OTdlOWUiIHN0cm9rZS13aWR0aD0iLjkiLz4KIDxwYXRoIGQ9Ik04OCAxMGgxOSIgc3Ryb2tlPSIjMDA1NGQ3IiBzdHJva2Utd2lkdGg9IjQiLz4KIDxwYXRoIGQ9Ik04MSAxMGgyIiBzdHJva2U9IiMwMDU0ZDciIHN0cm9rZS13aWR0aD0iNCIvPgogPC9nPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzUzIDE3MSkgc2NhbGUoMS4xKSI+CiA8Y2lyY2xlIHI9IjM1IiBjeD0iLTgiIGN5PSItMiIgZmlsbD0idXJsKCNkYXJrKSIvPjxjaXJjbGUgcj0iMzUiIGN4PSItNSIgY3k9Ii0xIiBmaWxsPSJ1cmwoI2FsKSIvPgogPGNpcmNsZSByPSIzNCIgZmlsbD0idXJsKCNqb2ludCkiIHN0cm9rZT0iI2E2YmFkYSIgc3Ryb2tlLXdpZHRoPSIuOCIvPgogPGNpcmNsZSByPSIyOSIgZmlsbD0idXJsKCN3aGl0ZSkiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIuNyIvPgogPGNpcmNsZSByPSIyNS41IiBmaWxsPSIjMTkyZDRjIi8+PGNpcmNsZSBjeD0iMiIgY3k9IjEiIHI9IjI0LjUiIGZpbGw9InVybCgjYnV0dG9uKSIgc3Ryb2tlPSIjM2M4NWY4IiBzdHJva2Utd2lkdGg9Ii42NSIvPgogPGNpcmNsZSBjeD0iMyIgY3k9IjEiIHI9IjE5LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ExY2ZmZiIgb3BhY2l0eT0iLjQ2Ii8+CiA8Y2lyY2xlIGN4PSIzIiBjeT0iMSIgcj0iMTUiIGZpbGw9InVybCgjYnV0dG9uKSIgc3Ryb2tlPSIjMTE1MmM4IiBzdHJva2Utd2lkdGg9Ii42NSIvPgogPGNpcmNsZSBjeD0iMjIuMSIgY3k9IjkuMyIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iMTAuMyIgY3k9IjIxLjEiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9Ii02LjMiIGN5PSIyMS4xIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSItMTguMSIgY3k9IjkuMyIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iLTE4LjEiIGN5PSItNy4zIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSItNi4zIiBjeT0iLTE5LjEiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9IjEwLjMiIGN5PSItMTkuMSIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iMjIuMSIgY3k9Ii03LjMiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPgogPC9nPgogPHBhdGggZD0iTTEyNSAxMTVRMTE1IDk2IDE0OSA3OEwyMTEgNDZRMjQxIDMxIDI2NSA1MyIgc3Ryb2tlPSIjMWUzMjRlIiBzdHJva2Utd2lkdGg9IjciLz4KIDxwYXRoIGQ9Ik0xMjQgMTE0UTExNCA5NSAxNDkgNzdMMjExIDQ1UTI0MSAzMCAyNjUgNTIiIHN0cm9rZT0iIzZmODRhMSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExOSAxMTYpIHJvdGF0ZSgtMjUpIj4KIDxwYXRoIGQ9Ik0tNyAtMTRIMTE3TDE0MSAtMjcgMTYxIC0xMCAxNTAgMjUgMTEwIDIzIDAgMTdaIiBmaWxsPSJ1cmwoI21ldGFsKSIvPgogPHBhdGggZD0iTS0yIC0xNCBRMCAtMjAgMTggLTIwTDk0IC0yMyAxMzIgLTI5IDEzOSAyMyA5NCAyMiAxMyAxN1E0IDE3IDAgMTFaIiBmaWxsPSJ1cmwoI2FybSkiIHN0cm9rZT0iIzkyYWJjZiIgc3Ryb2tlLXdpZHRoPSIuOCIvPgogPHBhdGggZD0iTTIyIC0xMSA5OSAtMTMgMTEyIC00IDEwMCAxNSAyNSAxMVoiIGZpbGw9InVybCgjd2hpdGUpIiBzdHJva2U9IiNiZWQwZTkiLz4KIDxwYXRoIGQ9Ik0zMiAtMTcgOTYgLTE5IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KIDxwYXRoIGQ9Ik0zMiAxMyA5OCAxN005MiAtMjIgOTYgLTE1IiBzdHJva2U9IiM4OGExYzYiIHN0cm9rZS13aWR0aD0iLjgiLz4KIDxwYXRoIGQ9Ik0yMiAtMjBWMTciIHN0cm9rZT0iIzBlNDNhZCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTTI0IC0xOFYxNCIgc3Ryb2tlPSIjNDg5M2ZiIiBzdHJva2Utd2lkdGg9IjIiLz4KIDxwYXRoIGQ9Ik03NSAwdjdtNCAtN3Y3bTQgLTd2N200IC03djdtNCAtN3Y3IiBzdHJva2U9IiM1MzZiOGUiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiA8L2c+CiA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTEgNTQpIHNjYWxlKDAuOTkpIj4KIDxjaXJjbGUgcj0iMzUiIGN4PSItOCIgY3k9Ii0yIiBmaWxsPSJ1cmwoI2RhcmspIi8+PGNpcmNsZSByPSIzNSIgY3g9Ii01IiBjeT0iLTEiIGZpbGw9InVybCgjYWwpIi8+CiA8Y2lyY2xlIHI9IjM0IiBmaWxsPSJ1cmwoI2pvaW50KSIgc3Ryb2tlPSIjYTZiYWRhIiBzdHJva2Utd2lkdGg9Ii44Ii8+CiA8Y2lyY2xlIHI9IjI5IiBmaWxsPSJ1cmwoI3doaXRlKSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9Ii43Ii8+CiA8Y2lyY2xlIHI9IjI1LjUiIGZpbGw9IiMxOTJkNGMiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMSIgcj0iMjQuNSIgZmlsbD0idXJsKCNidXR0b24pIiBzdHJva2U9IiMzYzg1ZjgiIHN0cm9rZS13aWR0aD0iLjY1Ii8+CiA8Y2lyY2xlIGN4PSIzIiBjeT0iMSIgcj0iMTkuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTFjZmZmIiBvcGFjaXR5PSIuNDYiLz4KIDxjaXJjbGUgY3g9IjMiIGN5PSIxIiByPSIxNSIgZmlsbD0idXJsKCNidXR0b24pIiBzdHJva2U9IiMxMTUyYzgiIHN0cm9rZS13aWR0aD0iLjY1Ii8+CiA8Y2lyY2xlIGN4PSIyMi4xIiBjeT0iOS4zIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSIxMC4zIiBjeT0iMjEuMSIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iLTYuMyIgY3k9IjIxLjEiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9Ii0xOC4xIiBjeT0iOS4zIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSItMTguMSIgY3k9Ii03LjMiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9Ii02LjMiIGN5PSItMTkuMSIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iMTAuMyIgY3k9Ii0xOS4xIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSIyMi4xIiBjeT0iLTcuMyIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+CiA8L2c+CiA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTcgMTE1KSByb3RhdGUoMjgpIj4KIDxwYXRoIGQ9Ik0tMTcgMTBhMTcgNC4wOCAwIDAgMSAzNCAwdjIwYTE3IDQuMDggMCAwIDEgLTM0IDBaIiBmaWxsPSJ1cmwoI2FsKSIgc3Ryb2tlPSIjNjA3ZGE3IiBzdHJva2Utd2lkdGg9Ii40Ii8+PHBhdGggZD0iTS0xNyAyN2ExNyA0LjA4IDAgMCAxIDM0IDB2OGExNyA0LjA4IDAgMCAxIC0zNCAwWiIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjNjA3ZGE3IiBzdHJva2Utd2lkdGg9Ii40Ii8+PHBhdGggZD0iTS0xNiAzNGExNiAzLjg0IDAgMCAxIDMyIDB2NmExNiAzLjg0IDAgMCAxIC0zMiAwWiIgZmlsbD0idXJsKCNtZXRhbCkiIHN0cm9rZT0iIzYwN2RhNyIgc3Ryb2tlLXdpZHRoPSIuNCIvPgogPHBhdGggZD0iTS0xMiAzOWExMiAyLjg4IDAgMCAxIDI0IDB2OWExMiAyLjg4IDAgMCAxIC0yNCAwWiIgZmlsbD0idXJsKCNhbCkiIHN0cm9rZT0iIzYwN2RhNyIgc3Ryb2tlLXdpZHRoPSIuNCIvPjxwYXRoIGQ9Ik0tMTIgNDZhMTIgMi44OCAwIDAgMSAyNCAwdjZhMTIgMi44OCAwIDAgMSAtMjQgMFoiIGZpbGw9InVybCgjbWV0YWwpIiBzdHJva2U9IiM2MDdkYTciIHN0cm9rZS13aWR0aD0iLjQiLz4KIDxwYXRoIGQ9Ik0tMjIgNTIgLTE3IDQ4SDE5TDI0IDUzVjYxSC0yMloiIGZpbGw9InVybCgjZGFyaykiLz4KIDxwYXRoIGQ9Ik0tMjIgNTUgMTkgNTUgMjQgNTJ2OWwtNSA0aC00MVoiIGZpbGw9InVybCgjbWV0YWwpIi8+CiA8cGF0aCBkPSJNLTIxIDU5SDE3IiBzdHJva2U9IiMxNTI4NDkiIHN0cm9rZS13aWR0aD0iNCIvPgogPGcgdHJhbnNmb3JtPSJzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTcgNjFIMjBWNzhMMTAgODlINlY4MkwxMyA3NFY2OEg3WiIgZmlsbD0idXJsKCNtZXRhbCkiIHN0cm9rZT0iIzE4MmM0OSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KIDxwYXRoIGQ9Ik0xNiA2N1Y3Nkw4IDg1IiBzdHJva2U9IiMwYzFjM2IiIHN0cm9rZS13aWR0aD0iNCIvPgogPHBhdGggZD0iTTkgNjFIMjFWNzBIOVoiIGZpbGw9InVybCgjam9pbnQpIiBzdHJva2U9IiM0MjU4NzYiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjY1IiByPSIyIiBmaWxsPSIjMjMzODVhIi8+PC9nPjxnIHRyYW5zZm9ybT0ic2NhbGUoMSwxKSI+PHBhdGggZD0iTTcgNjFIMjBWNzhMMTAgODlINlY4MkwxMyA3NFY2OEg3WiIgZmlsbD0idXJsKCNtZXRhbCkiIHN0cm9rZT0iIzE4MmM0OSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KIDxwYXRoIGQ9Ik0xNiA2N1Y3Nkw4IDg1IiBzdHJva2U9IiMwYzFjM2IiIHN0cm9rZS13aWR0aD0iNCIvPgogPHBhdGggZD0iTTkgNjFIMjFWNzBIOVoiIGZpbGw9InVybCgjam9pbnQpIiBzdHJva2U9IiM0MjU4NzYiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjY1IiByPSIyIiBmaWxsPSIjMjMzODVhIi8+PC9nPgogPC9nPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIwIDExNikgc2NhbGUoMC42OCkiPgogPGNpcmNsZSByPSIzNSIgY3g9Ii04IiBjeT0iLTIiIGZpbGw9InVybCgjZGFyaykiLz48Y2lyY2xlIHI9IjM1IiBjeD0iLTUiIGN5PSItMSIgZmlsbD0idXJsKCNhbCkiLz4KIDxjaXJjbGUgcj0iMzQiIGZpbGw9InVybCgjam9pbnQpIiBzdHJva2U9IiNhNmJhZGEiIHN0cm9rZS13aWR0aD0iLjgiLz4KIDxjaXJjbGUgcj0iMjkiIGZpbGw9InVybCgjd2hpdGUpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iLjciLz4KIDxjaXJjbGUgcj0iMjUuNSIgZmlsbD0iIzE5MmQ0YyIvPjxjaXJjbGUgY3g9IjIiIGN5PSIxIiByPSIyNC41IiBmaWxsPSJ1cmwoI2J1dHRvbikiIHN0cm9rZT0iIzNjODVmOCIgc3Ryb2tlLXdpZHRoPSIuNjUiLz4KIDxjaXJjbGUgY3g9IjMiIGN5PSIxIiByPSIxOS41IiBmaWxsPSJub25lIiBzdHJva2U9IiNhMWNmZmYiIG9wYWNpdHk9Ii40NiIvPgogPGNpcmNsZSBjeD0iMyIgY3k9IjEiIHI9IjE1IiBmaWxsPSJ1cmwoI2J1dHRvbikiIHN0cm9rZT0iIzExNTJjOCIgc3Ryb2tlLXdpZHRoPSIuNjUiLz4KIDxjaXJjbGUgY3g9IjIyLjEiIGN5PSI5LjMiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9IjEwLjMiIGN5PSIyMS4xIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSItNi4zIiBjeT0iMjEuMSIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iLTE4LjEiIGN5PSI5LjMiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9Ii0xOC4xIiBjeT0iLTcuMyIgcj0iMS4xNSIgZmlsbD0iIzJjNDE1ZSIgc3Ryb2tlPSIjZjBmOWZmIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGNpcmNsZSBjeD0iLTYuMyIgY3k9Ii0xOS4xIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSIxMC4zIiBjeT0iLTE5LjEiIHI9IjEuMTUiIGZpbGw9IiMyYzQxNWUiIHN0cm9rZT0iI2YwZjlmZiIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxjaXJjbGUgY3g9IjIyLjEiIGN5PSItNy4zIiByPSIxLjE1IiBmaWxsPSIjMmM0MTVlIiBzdHJva2U9IiNmMGY5ZmYiIHN0cm9rZS13aWR0aD0iLjYiLz4KIDwvZz4KIDwvZz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NSAyMTEpIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiA8cGF0aCBkPSJNMCAwVi0zNCIgc3Ryb2tlPSIjMjM2ZmYyIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3k9Ii0zNCIgcj0iMi4zIiBmaWxsPSIjMjM2ZmYyIi8+PHRleHQgeD0iLTMiIHk9Ii00MSIgZmlsbD0iIzIzNmZmMiI+WjwvdGV4dD4KIDxwYXRoIGQ9Ik0wIDAgMjcgMTIiIHN0cm9rZT0iI2ViNmQ2YiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjEyIiByPSIyLjMiIGZpbGw9IiNlYjZkNmIiLz48dGV4dCB4PSIzMiIgeT0iMTgiIGZpbGw9IiNkOTUxNTMiPlg8L3RleHQ+CiA8cGF0aCBkPSJNMCAwIC0yMyAxNCIgc3Ryb2tlPSIjMjhhYzkxIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3g9Ii0yMyIgY3k9IjE0IiByPSIyLjMiIGZpbGw9IiMyOGFjOTEiLz48dGV4dCB4PSItMzQiIHk9IjIxIiBmaWxsPSIjMTE5NzdlIj5ZPC90ZXh0PgogPGNpcmNsZSByPSIzIiBmaWxsPSIjNzE4NGExIiBzdHJva2U9IndoaXRlIi8+CiA8L2c+CiA8L3N2Zz4K" alt="机械臂示意图">
+    <div class="summary">
+    <h1>ROS 2 机械臂集成</h1>
+    <div class="env row"><span>${icon('monitor',17)}Ubuntu 虚拟机</span>
+      <span class="${env?'live':''}"><i></i>ROS 2 ${env?'已就绪':data.stages[0].status}</span>
+      <span>${icon(hardware===states[0]?'cable':'unplug',16)}${hardware===states[0]?'实机已接入':hardware===states[1]?'实机待验证':'实机未接入'}</span>
+    </div>
+    <div class="progressTitle row">整体进度 <strong>${percent}%</strong><span>${counts[0]} / 6 阶段</span></div>
+    <div class="bar" role="progressbar" aria-label="整体进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><div style="width:${percent}%"></div></div>
+    <div class="legend row">${states.map((s,i)=>`<span class="st${i}"><i></i>${s} <b>${counts[i]}</b></span>`).join('')}</div>
+    </div>
+  </div>
+  <div class="suggest"><strong>${icon('lightbulb',20)}下一步建议</strong><p>${esc(next.text)}</p>${action(next.index<0?'backup':'go:s'+next.index,next.index<0?'导出记录':'查看步骤','link')}</div></section>
+  <div class="sectionTitle row"><h2>阶段总览</h2><div class="row filters">${select('statusFilter',states,statusFilter,'全部状态')}
+    <div class="toggle">${tool('view:grid','layout-grid','卡片视图',view==='grid'?'chosen':'')}${tool('view:list','list','列表视图',view==='list'?'chosen':'')}</div></div>
+  </div>
+  ${filtered.length?`<section class="cards ${view}">${filtered.map(card).join('')}</section>`:empty('没有符合此状态的阶段','reset','查看全部阶段')}`
+}
+function empty(text,act,label){
+  return `<div class="empty panel">${icon('folder-open',28)}${text}${act?action(act,label,'link'):''}</div>`
+}
+function titleRow(label,button=''){
+  return `<div class="sectionTitle row"><h2>${label}</h2>${button}</div>`
+}
+const paper=(label,content,button='')=>`<section class="panel paper">${titleRow(label,button)}${content}</section>`
+const listLines=(text,ordered)=>`<${ordered?'ol':'ul'}>${text.split('\n').filter(x=>x.trim()).map(x=>'<li>'+esc(x)+'</li>').join('')}</${ordered?'ol':'ul'}>`
+const refs=links=>`<div class="refLinks">${links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noreferrer">${title}</a>`).join('')}</div>`
+function todos(i){
+  const tasks=data.stages[i].todos
+  return paper('待办清单',tasks.map((t,j)=>`<div class="task"><label><input type="checkbox" data-todo="${i}:${j}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label>
+  ${tool('task:'+i+':'+j,'pencil','修改待办')}</div>`).join('')+action('task:'+i,icon('plus',17)+'添加待办','link add'),
+  `<small>${tasks.filter(t=>t.done).length} / ${tasks.length}</small>`)
+}
+function stage(){
+  const i=current(), m=meta[i], s=data.stages[i]
+  const tabs=['操作指南','终端命令','问题记录']
+  const records=search(data).filter(x=>x.index===i && x.type===(tab===tabs[1]?'cmd':'issue'))
+  return `<section class="stageTitle row">${tile(i)}<h1>${m.name}</h1>${badge(i)}</section>
+  <div class="tabs">${tabs.map((t,j)=>action('tab:'+j,t+(j===1?' '+s.commands.length:''),t===tab?'selected':'')).join('')}</div>
+  <div class="split"><div class="stack">
+    ${tab===tabs[0]?`
+     ${paper('所需软件',`<p class="lineText">${esc(s.software)}</p>`,action('editstage:'+i,icon('pencil',16)+'编辑指南','link'))}
+     ${paper('操作方法',listLines(s.method,true)+action('tab:1',icon('terminal',17)+'查看终端命令','link add'))}
+     ${paper('验收标准',listLines(s.accept,false))}
+     ${paper('参考资料',refs(m.links))}
+    `:titleRow(tab,action((tab===tabs[1]?'cmd:':'issue:')+i,icon('plus',16)+(tab===tabs[1]?'添加命令':'记录问题'),'outline'))+records.map(record).join('')+(records.length?'':empty('此阶段暂无记录'))}
+  </div><div class="stack">${todos(i)}
+  ${paper('阶段笔记',s.notes?`<p class="lineText">${esc(s.notes)}</p>`:'<p class="muted">记录版本、参数和验收结果。</p>',tool('editnote:'+i,'pencil','编辑阶段笔记'))}
+  ${tab!==tabs[2] && data.issues.some(x=>x.index===i&&!x.resolved)?paper('未解决的问题',data.issues.map((x,j)=>x.index===i&&!x.resolved?action('issue:'+i+':'+j,esc(x.title),'link issueLink'):'').join('')):''}
+  </div></div>`
+}
+function record(r){
+  const {type,index,id,title,body,hint,resolved}=r
+  const ref=index+':'+id, cmd=type==='cmd',issue=type==='issue'
+  const edit=cmd?'cmd:'+ref:issue?'issue:'+ref:'editnote:'+index
+  return `<article class="panel record"><div class="recordTop row">
+  <h3>${esc(title)}</h3><div class="row">
+  ${cmd?tool('copy:'+ref,'copy','复制命令'):issue?action('resolve:'+id,resolved?'重新打开':'标为已解决','link'):''}
+  ${tool(edit,'pencil',cmd?'编辑命令':issue?'编辑问题':'编辑笔记')}</div></div>
+  <div class="recordMeta">${action('go:s'+index,meta[index].name,'tag')}${issue?`<span class="${resolved?'done':'pending'}">${resolved?'已解决':'未解决'}</span>`:''}</div>
+  ${cmd?`<pre><code>${esc(body)}</code></pre><p class="hint">${esc(hint)}</p>`:`<p class="lineText">${esc(body)}</p>`}</article>`
+}
+function library(){
+  const [placeholder,addLabel]={
+    cmd:['搜索命令名称、内容或说明','添加命令'],issue:['搜索问题或处理记录','记录问题'],note:['搜索阶段或笔记内容','编辑笔记']
+  }[page]
+  return `<div class="libTools row"><label class="inputSearch">${icon('search',18)}<input id="query" type="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}"></label>
+  ${select('stageFilter',meta.map(m=>m.name),stageFilter,'全部阶段')}
+  ${page==='issue'?select('issueFilter',['未解决','已解决'],issueFilter,'全部问题'):''}
+  ${action(page+':'+(stageFilter||0),icon('plus',17)+addLabel,'outline')}</div>
+  <div id="results" class="stack">${results()}</div>`
+}
+function results(){
+  const rows=search(data,query).filter(r=>r.type===page && (!stageFilter||r.index===+stageFilter) && (!issueFilter||Number(r.resolved)===+issueFilter))
+  return rows.length?rows.map(record).join(''):empty('没有找到符合条件的记录','reset','清除筛选')
+}
+function guide(){
+  const example=[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]
+  const commands=search(data).filter(r=>r.type==='cmd')
+  const original=initial()
+  const step=(i,j)=>commands.find(x=>x.index===i && x.title===original.stages[i].commands[j].title)
+  return `<div class="guideTitle"><h1>在 Ubuntu 虚拟机中继续</h1><p>先加载环境，再用官方示例检查 URDF 和 RViz。以下操作无需连接实机。</p></div>
+    <div class="split"><div class="stack">
+    ${paper('准备终端',`<p>进入 Ubuntu 图形桌面，按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> 打开 Bash。用 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> 粘贴，检查命令后再运行。每个新终端都要加载同一发行版。</p>`)}
+    ${example.map(([i,j])=>{
+      const r=step(i,j)
+      return r?record(r):paper(meta[i].name,'<p>原示例命令已修改或移除，请核对当前命令。</p>',action('go:s'+i,'查看阶段','link'))
+    }).join('')}
+    ${paper('从示例转向自有模型','<p>保持 RViz 运行，在第二个已加载环境的终端读取关节状态。演示结束后按 Ctrl+C 停止。拿到 URDF 和 meshes 后再检查真实尺寸、关节和惯量。若是 ROS 2 源码包，按该包的说明构建，并加载工作区根目录下的 install/setup.bash。</p>')}
+    </div><div class="stack">
+    ${paper('将记录带到虚拟机','<p>在原浏览器导出 JSON，通过共享文件夹复制到 Ubuntu。在虚拟机的浏览器中打开这份网页，进入数据管理并导入。导入会替换目标浏览器的项目记录，请先备份。</p>'+action('backup',icon('database-backup',17)+'数据管理','link add'))}
+    ${paper('运行前检查','<ul><li>确认 ROS_VERSION 为 2，ROS_DISTRO 与实际安装一致。软件源需提供对应的二进制包。</li><li>安装前检查 APT 提示，图形窗口异常时核对虚拟机显示驱动与 OpenGL 支持。</li><li>命令由你在终端执行。确认来源与参数后再使用，尤其是含 sudo 的命令。</li></ul>')}
+    ${paper('记录验证结果','<p>分开记录示例、仿真与实机结果。注明时间、发行版、模型版本、坐标系和单位。仿真使用 /clock，实机核对 header.stamp 与实际反馈源。</p>')}
+    ${paper('官方参考',refs(meta.flatMap(m=>m.links.slice(0,1))))}
+    </div></div>`
+}
+
+function render(){
+  $('#sidebar').innerHTML=side()
+  $('#header').innerHTML=header()
+  if(!storageOk) $('#warning').textContent=broken?'原记录格式异常，已保留原数据。当前编辑仅暂存，请从数据管理导入有效备份。':'浏览器存储不可用。当前更改仅在本页保留，请导出备份。'
+  else if(!$('#warning').textContent.includes('另一标签')) $('#warning').textContent=''
+  $('#main').innerHTML=page==='home'?home():page==='guide'?guide():pages[page]?library():stage()
+}
+
+function modal(title,content,submit,label='保存',remove=''){
+  saveDialog=submit
+  dlg.innerHTML=`<form id="editor">
+    <div class="modalTop row"><h2 id="dialogTitle">${title}</h2>${tool('close','x','关闭')}</div>
+    <div class="modalBody">${content}<div class="formError" role="alert"></div></div>
+    ${submit?`<footer class="row">${remove?action(remove,icon('trash-2',16)+'删除','link danger'):''}
+    ${action('close','取消','outline')}<button type="submit" class="primary">${label}</button></footer>`:''}</form>`
+  if(!dlg.open) dlg.showModal()
+  const focus=dlg.querySelector('[autofocus],input:not([type=file]),textarea')
+  if(focus) focus.focus()
+  dlg.scrollTop=0
+}
+function field(key,name,value='',rows=0,required=false){
+  const attrs=`name="${key}" ${required?'required':''}`
+  return `<label class="field">${name}${rows?`<textarea ${attrs} rows="${rows}">${esc(value)}</textarea>`:`<input ${attrs} value="${esc(value)}">`}</label>`
+}
+const chooseStage=i=>`<label class="field">所属阶段<div class="select"><select name="index">${meta.map((m,j)=>option(j,m.name,j===i)).join('')}</select>${icon('chevron-down',16)}</div></label>`
+const valid=(v)=>{if(!v.trim()) throw new Error('请填写有效内容。'); return v.trim()}
+function formFor(type,i,j){
+  const s=data.stages[i], adding=j===undefined, id=Number(j)
+  const remove=adding?'':'remove:'+type+':'+i+':'+j
+  if(type==='editstage'){
+    modal('编辑阶段指南',field('software','所需软件',s.software,3)+field('method','操作方法 · 每行一步',s.method,6)+field('accept','验收标准 · 每行一项',s.accept,4),
+      values=>update(d=>Object.assign(d.stages[i],values)))
+  } else if(type==='task'){
+    modal(adding?'添加待办':'编辑待办',field('text','待办内容',s.todos[id]?.text,0,true),({text})=>update(d=>{
+      const tasks=d.stages[i].todos
+      if(adding) tasks.push({text:valid(text),done:false})
+      else tasks[id].text=valid(text)
+    }),'保存',remove)
+  } else if(type==='editnote'||type==='note'){
+    modal('编辑阶段笔记',(type==='note'?chooseStage(i):`<p>${meta[i].name}</p>`)+field('notes','笔记内容',s.notes,9),
+      v=>update(d=>{d.stages[v.index??i].notes=v.notes.trim()}))
+    if(type==='note'){
+      const box=dlg.querySelector('textarea'), drafts={}
+      let old=i
+      dlg.querySelector('select').onchange=e=>{
+        drafts[old]=box.value
+        old=e.target.value
+        box.value=drafts[old]??data.stages[old].notes
+      }
+      box.insertAdjacentHTML('afterend','<small>每个阶段一份笔记。保存仅更新当前选中的阶段。</small>')
+    }
+  } else if(type==='cmd'){
+    const cmd=s.commands[id]
+    modal(adding?'添加命令':'编辑命令',chooseStage(i)+field('title','命令名称',cmd?.title,0,true)+field('code','终端命令',cmd?.code,4,true)+field('hint','使用说明',cmd?.hint,2),
+    v=>update(d=>{
+      const value={title:valid(v.title),code:valid(v.code),hint:v.hint.trim()}
+      if(!adding && +v.index===i) d.stages[i].commands[id]=value
+      else {
+        if(!adding)d.stages[i].commands.splice(id,1)
+        d.stages[v.index].commands.push(value)
+      }
+    }),'保存',remove)
+  } else if(type==='issue'){
+    const item=data.issues[id]
+    modal(adding?'记录问题':'编辑问题',chooseStage(i)+field('title','问题标题',item?.title,0,true)+field('body','现象、复现步骤与处理记录',item?.body,6)+
+      `<label class="check"><input type="checkbox" name="resolved" ${item?.resolved?'checked':''}>已解决</label>`,
+    v=>update(d=>{
+      const value={index:+v.index,title:valid(v.title),body:v.body.trim(),resolved:!!v.resolved}
+      if(adding)d.issues.unshift(value)
+      else d.issues[id]=value
+    }),'保存',remove)
+  }
+}
+function backup(){
+  document.body.classList.remove('expanded')
+  modal('数据管理',`<p>每个人的记录单独保存在自己的浏览器中。转发网页不会附带个人修改。移动文件、更换设备、切换浏览器或清除站点数据前，请导出备份。文件包含命令、问题及笔记，请妥善保管。</p>
+  <div class="choices">${action('export',icon('download')+'导出 JSON 备份')}${action('import',icon('upload')+'导入 JSON 备份')}</div>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>`)
+  $('#importFile').onchange=async e=>{
+    const file=e.target.files[0]
+    if(!file)return
+    try{
+      const parsed=inspectData(JSON.parse(await file.text()))
+      if(!dlg.open || !$('#importFile'))return
+      modal('确认导入备份',`<p>将用「${esc(file.name)}」替换本浏览器的全部项目记录。请先确认已备份当前内容。</p>
+      <p>备份含 6 个阶段，其中 ${overview(parsed).counts[0]} 个已完成，另有 ${parsed.issues.length} 条问题记录。</p>`,
+      ()=>update(d=>Object.assign(d,parsed),'已导入项目记录',true),'确认替换')
+    }catch{
+      if(dlg.open) $('.formError').textContent='无法读取此文件。请选择 ArmLab 导出的有效 JSON 备份，原记录未变更。'
+      e.target.value=''
+    }
+  }
+}
+function globalResults(q){
+  const rows=search(data,q)
+  return rows.map(r=>`<button data-act="${r.type==='note'?'editnote':r.type}:${r.index}:${r.id??''}" type="button" class="hit">
+    ${icon(pages[r.type][0],19)}<div><b>${esc(r.title)}</b><span>${meta[r.index].name} · ${esc(r.body)}</span></div>
+  </button>`).join('') || '<p class="muted">没有匹配的记录</p>'
+}
+function globalSearch(){
+  modal('全局搜索',`<label class="inputSearch">${icon('search',19)}<input autofocus type="search" id="globalQuery" placeholder="搜索命令、问题、笔记" aria-label="搜索命令、问题、笔记"></label>
+  <div id="hits">${globalResults('')}</div>`)
+  $('#globalQuery').oninput=e=>$('#hits').innerHTML=globalResults(e.target.value)
+}
+function download(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  const a=document.createElement('a')
+  a.href=url; a.download='ArmLab-'+new Date().toISOString().slice(0,10)+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+async function copy(code){
+  try{
+    await navigator.clipboard.writeText(code)
+    toast('已复制命令')
+  }catch{
+    modal('手动复制命令',field('code','请按 Ctrl+C 复制',code,6))
+    dlg.querySelector('textarea').select()
+  }
+}
+document.addEventListener('click',e=>{
+  const target=e.target.closest('[data-act]')
+  if(!target)return
+  const [act,a,b,c]=target.dataset.act.split(':')
+  const i=Number(a)
+  switch(act){
+    case 'go': go(a);break
+    case 'nav': document.body.classList.toggle(matchMedia('(max-width: 960px)').matches?'expanded':'collapsed');break
+    case 'view':view=a;render();break
+    case 'reset':navigate();break
+    case 'tab':tab=['操作指南','终端命令','问题记录'][i];render();break
+    case 'close':dlg.close();break
+    case 'global':globalSearch();break
+    case 'backup':backup();break
+    case 'export':download();break
+    case 'import':$('#importFile').click();break
+    case 'new':{
+      const origin=pages[page]?Number(stageFilter):current()
+      modal('新建记录','<div class="choices">'+[['issue','circle-alert','记录问题'],['cmd','square-terminal','添加命令'],['note','notebook-pen','补充阶段笔记']].map(([type,sym,title])=>action(type+':'+origin,icon(sym)+title)).join('')+'</div>')
+      break
+    }
+    case 'task':case 'editnote':case 'note':case 'editstage':case 'issue':case 'cmd':formFor(act,i,b);break
+    case 'copy':copy(data.stages[i].commands[b].code);break
+    case 'resolve':update(d=>{d.issues[i].resolved=!d.issues[i].resolved});break
+    case 'remove':{
+      const name={cmd:'命令',task:'待办',issue:'问题'}[a]
+      modal('删除'+name,'<p>确认删除这条'+name+'吗？删除后无法撤销。</p>',()=>update(d=>{
+        const list=a==='issue'?d.issues:a==='task'?d.stages[b].todos:d.stages[b].commands
+        list.splice(+c,1)
+      },'记录已删除'),'确认删除')
+      break
+    }
+  }
+})
+document.addEventListener('change',e=>{
+  const {id,value,dataset,checked}=e.target
+  if(dataset.state!==undefined)update(d=>{d.stages[dataset.state].status=states[+value]},'阶段状态已更新')
+  else if(dataset.todo){
+    const [i,j]=dataset.todo.split(':')
+    update(d=>{d.stages[i].todos[j].done=checked})
+  } else if(id==='statusFilter'){statusFilter=value;render()}
+  else if(id==='stageFilter'){stageFilter=value;render()}
+  else if(id==='issueFilter'){issueFilter=value;render()}
+})
+document.addEventListener('input',e=>{
+  if(e.target.id==='query'){query=e.target.value;$('#results').innerHTML=results()}
+})
+dlg.addEventListener('submit',e=>{
+  e.preventDefault()
+  try{saveDialog?.(Object.fromEntries(new FormData(e.target)))}
+  catch(err){$('.formError').textContent=err.message}
+})
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+    e.preventDefault()
+    if(!dlg.open)globalSearch()
+  }
+  if(e.key==='Escape')document.body.classList.remove('expanded')
+})
+window.addEventListener('storage',e=>{
+  if((e.key===key || e.key===null) && !dlg.open && e.newValue){
+    try{data=inspectData(JSON.parse(e.newValue));snapshot=e.newValue;render()}catch{toast('其他页面的数据格式异常')}
+  }
+})
+navigate()
+
+</script>
+</body>
+</html>
